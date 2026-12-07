@@ -49,7 +49,7 @@ th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}td
 </style></head><body><div class="w">
 <header><div><h1>KAM <span>Sales Command Center</span></h1><div class="sub" id="cov"></div></div>
 <div class="bar"><button class="btn" data-p="7">7D</button><button class="btn" data-p="14">14D</button><button class="btn" data-p="30">30D</button><button class="btn" data-p="0">All</button>
-<input type="date" id="from"><input type="date" id="to"><select id="zone"></select></div></header>
+<input type="date" id="from"><input type="date" id="to"><select id="zone"></select><input type="search" id="rest" list="restlist" placeholder="Search a restaurant…" autocomplete="off" style="min-width:220px"><datalist id="restlist"></datalist></div></header>
 <div class="drop" id="drop"><span>⬆</span><span>Drop your updated CSV here to add new data. It is merged by date and restaurant ID, so re-uploading never duplicates.</span>
 <button class="btn pri" id="pick">Upload CSV</button><button class="btn" id="reset">Reset</button><button class="btn" id="theme">Theme</button><input type="file" id="file" accept=".csv" hidden></div>
 <div class="ins" id="ins"></div><div class="kp" id="kp"></div>
@@ -63,7 +63,7 @@ th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}td
 <div class="c s8"><h3>Weekly scorecard</h3><p id="wowNote"></p><div class="tw"><table id="wowT"><thead id="wowH"></thead><tbody id="wowB"></tbody></table></div></div></div>
 <div class="g"><div class="c s6"><h3>Biggest lost GMV (restaurant caused)</h3><p>Fix these first</p><div class="li" id="l1"></div></div>
 <div class="c s6"><h3>Low conversion watchlist</h3><p>Restaurants with at least 10 requests and the weakest delivery rate</p><div class="li" id="l2"></div></div></div>
-<div class="g"><div class="c s12"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>Restaurant leaderboard</h3><p>Click a column to sort</p></div><div class="bar"><input type="search" id="q" placeholder="Search restaurant"><button class="btn" id="more">Show all</button></div></div>
+<div class="g"><div class="c s12"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>Restaurant leaderboard</h3><p>Click a column to sort</p></div><div class="bar"><input type="search" id="q" list="restlist" placeholder="Search restaurant"><button class="btn" id="more">Show all</button></div></div>
 <div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div></div></div>
 <div class="g"><div class="c s12"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>Cancellation leaderboard</h3><p id="cNote"></p></div><div class="bar"><button class="btn" data-cm="count">Most cancelled</button><button class="btn" data-cm="rate">Highest cancel rate</button><button class="btn" id="cmore"></button></div></div><div class="tw"><table id="cT"><thead id="cH"></thead><tbody id="cB"></tbody></table></div></div></div>
 <div class="foot">Conversion = Delivered ÷ Requests. Cancel rate = Total Cancel ÷ Requests. AOV = GMV ÷ Delivered. Burn = Promo Burn + Pathao Burn. Changes compare with the previous period of equal length. Your data stays in this browser.</div></div>
@@ -5345,7 +5345,7 @@ const parse=t=>Papa.parse(t,{header:true,skipEmptyLines:true}).data.map(norm).fi
 function agg(rs){const a={n:rs.length,req:0,del:0,gmv:0,sales:0,canc:0,pb:0,ab:0,lost:0,rs:0,rc:0},R=new Set;for(const r of rs){a.req+=r.req;a.del+=r.del;a.gmv+=r.gmv;a.sales+=r.sales;a.canc+=r.canc;a.pb+=r.pb;a.ab+=r.ab;a.lost+=r.lost;if(r.rt>0){a.rs+=r.rt;a.rc++}if(r.req>0)R.add(r.name)}
 a.conv=a.req?a.del/a.req:0;a.cr=a.req?a.canc/a.req:0;a.aov=a.del?a.gmv/a.del:0;a.burn=a.pb+a.ab;a.act=R.size;a.rate=a.rc?a.rs/a.rc:0;return a}
 const KP=[['GMV','gmv',tk,1],['Sales','sales',tk,1],['Delivered orders','del',x=>fmt(x),1],['Order requests','req',x=>fmt(x),1],['Conversion','conv',pc,1,1],['Cancel rate','cr',pc,-1,1],['Avg order value','aov',x=>'৳'+fmt(x),1],['Promo + Pathao burn','burn',tk,-1],['Lost GMV (restaurant)','lost',tk,-1],['Active restaurants','act',x=>fmt(x),1]];
-const rows=(a,b)=>ALL.filter(r=>r.d>=a&&r.d<=b&&(F.zone==='All'||r.zone===F.zone));
+const rows=(a,b)=>ALL.filter(r=>r.d>=a&&r.d<=b&&(F.zone==='All'||r.zone===F.zone)&&(!F.rest||r.name===F.rest));
 function by(rs,f){const m=new Map;for(const r of rs){const k=f(r);(m.get(k)||m.set(k,[]).get(k)).push(r)}return m}
 function spark(v,c){if(v.length<2)return'';const mx=Math.max(...v),mn=Math.min(...v),w=90,h=30,p=v.map((y,i)=>[i/(v.length-1)*w,h-2-(mx==mn?.5:(y-mn)/(mx-mn))*(h-4)]);return`<svg width="${w}" height="${h}"><polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" points="${p.map(q=>q.join(',')).join(' ')}"/></svg>`}
 function render(){
@@ -5379,21 +5379,21 @@ function render(){
  $('#tb').innerHTML=(SHOWALL||q?T:T.slice(0,15)).map(r=>`<tr><td title="${esc(r.n)}">${FLAGGED.has(r.n)?'🚩 ':''}${esc(r.n)}</td><td>${esc(r.z)}</td><td>${fmt(r.req)}</td><td>${fmt(r.del)}</td><td><span class="chip ${r.conv>=.6?'cg':r.conv>=.4?'cy':'cr'}">${pc(r.conv)}</span></td><td>${tk(r.gmv)}</td><td>${tk(r.burn)}</td><td>${tk(r.lost)}</td><td>${r.rate?r.rate.toFixed(2):'–'}</td></tr>`).join('');
  $('#more').textContent=SHOWALL?'Show top 15':`Show all ${T.length}`;
 }
-const FL={minReq:10,cancel:.4,conv:.4,lostPct:.25,lostMin:500,drop:.4,dropMin:2000,rating:4,ratingMin:3};
+const FL={minReq:15,cancel:.8,lostPct:.25,lostMin:1000,drop:.5,dropMin:5000,rating:3.5,ratingMin:3};
 let FLAGGED=new Set,FLALL=false,FLR=[];
 function renderFlags(R,prv){
  const P=new Map([...by(prv,r=>r.name)].map(([n,r])=>[n,{...agg(r),z:r[0].zone}])),C=new Map(R.map(r=>[r.n,r])),out=[];
  for(const n of new Set([...C.keys(),...P.keys()])){const p=P.get(n),c=C.get(n)||{...agg([]),n,z:p.z},f=[],big=c.req>=FL.minReq;
-  if(big&&c.cr>=FL.cancel)f.push(['High cancels',3]);else if(big&&c.conv<FL.conv)f.push(['Low conversion',2]);
+  if(big&&c.cr>=FL.cancel)f.push(['High cancels',3]);
   if(c.lost>=FL.lostMin&&c.lost/(c.gmv+c.lost)>=FL.lostPct)f.push(['Lost GMV',2]);
   if(p&&p.gmv>=FL.dropMin&&c.gmv<=p.gmv*(1-FL.drop))f.push([c.gmv===0?'Went quiet':'GMV drop',3]);
-  if(c.rc>=FL.ratingMin&&c.rate<FL.rating)f.push(['Low rating',1]);
+  if(c.rc>=FL.ratingMin&&c.rate<FL.rating)f.push(['Low rating',2]);
   if(f.length){const s=f.reduce((a,x)=>a+x[1],0);out.push({c,p,f,s,imp:c.lost+Math.max(0,(p?p.gmv:0)-c.gmv)})}}
- out.sort((a,b)=>b.s-a.s||b.imp-a.imp);FLR=out;FLAGGED=new Set(out.filter(o=>o.s>=3).map(o=>o.c.n));drawFlags()}
+ out.sort((a,b)=>b.s-a.s||b.imp-a.imp);FLR=out;FLAGGED=new Set(out.filter(o=>o.s>=5).map(o=>o.c.n));drawFlags()}
 function drawFlags(){
  const O=FLR,pr=s=>s>=5?['High','cr']:s>=3?['Medium','cy']:['Watch','cm'],cnt=k=>O.filter(o=>pr(o.s)[0]===k).length;
  $('#fSum').innerHTML=`<span class="chip cr">${cnt('High')} high</span> <span class="chip cy">${cnt('Medium')} medium</span> <span class="chip cm">${cnt('Watch')} watch</span>`;
- $('#fNote').textContent=`Compared with the previous period of equal length. Rules: cancel rate ≥${FL.cancel*100}% or conversion <${FL.conv*100}% (min ${FL.minReq} requests), lost GMV ≥${FL.lostPct*100}% of potential, GMV down ≥${FL.drop*100}%, rating <${FL.rating.toFixed(1)}.`;
+ $('#fNote').textContent=`Compared with the previous period of equal length. Rules: cancel rate ≥${FL.cancel*100}% (min ${FL.minReq} requests), lost GMV ≥${FL.lostPct*100}% of potential, GMV down ≥${FL.drop*100}%, rating <${FL.rating.toFixed(1)}.`;
  $('#fH').innerHTML='<tr><th>Restaurant</th><th>Zone</th><th>Priority</th><th>Why flagged</th><th>Requests</th><th>Cancel</th><th>Conv.</th><th>GMV</th><th>vs prev</th><th>Lost GMV</th></tr>';
  $('#fB').innerHTML=(FLALL?O:O.slice(0,10)).map(o=>{const c=o.c,p=o.p,d=p&&p.gmv>0?(c.gmv/p.gmv-1)*100:null,q=pr(o.s);return`<tr><td title="${esc(c.n)}">${esc(c.n)}</td><td>${esc(c.z)}</td><td><span class="chip ${q[1]}">${q[0]}</span></td><td>${o.f.map(x=>`<span class="chip fl ${x[1]>=3?'cr':'cy'}">${x[0]}</span>`).join('')}</td><td>${fmt(c.req)}</td><td>${pc(c.cr)}</td><td>${pc(c.conv)}</td><td>${tk(c.gmv)}</td><td>${d===null?'–':`<span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(0)}%</span>`}</td><td>${tk(c.lost)}</td></tr>`}).join('')||'<tr><td colspan="10">No restaurants flagged in this period.</td></tr>';
  $('#fmore').style.display=O.length>10?'':'none';$('#fmore').textContent=FLALL?'Show top 10':`Show all ${O.length}`}
@@ -5413,7 +5413,7 @@ document.addEventListener('click',e=>{const h=e.target.closest('th[data-c]'),m=e
  if(m){CMIN=m.dataset.cm==='rate';CS=CMIN?{k:'cr',d:-1}:{k:'canc',d:-1};renderCancel()}
  if(e.target.closest('#cmore')){CALL=!CALL;renderCancel()}});
 function renderWoW(){
- const Z=ALL.filter(r=>F.zone==='All'||r.zone===F.zone),wk=d=>add(d,-((new Date(ms(d)).getUTCDay()+6)%7)),cw=wk(F.max),k=(ms(F.max)-ms(cw))/864e5+1,W=[];
+ const Z=ALL.filter(r=>(F.zone==='All'||r.zone===F.zone)&&(!F.rest||r.name===F.rest)),wk=d=>add(d,-((new Date(ms(d)).getUTCDay()+6)%7)),cw=wk(F.max),k=(ms(F.max)-ms(cw))/864e5+1,W=[];
  for(let i=0;i<8;i++){const s=add(cw,-7*i),e=add(s,6);if(e<F.min)break;const part=i===0&&k<7,rs=Z.filter(r=>r.d>=s&&r.d<=e),ps=add(s,-7),pe=part?add(ps,k-1):add(s,-1),pr=Z.filter(r=>r.d>=ps&&r.d<=pe);W.push({s,e,part,a:agg(rs),p:agg(pr),hp:pr.length>0})}
  const pct=(c,p,dir)=>p>0?`<span class="${(c/p-1)*dir>=0?'up':'dn'}">${c>=p?'▲':'▼'} ${Math.abs((c/p-1)*100).toFixed(1)}%</span>`:'–',
  pp=(c,p,dir)=>{const x=(c-p)*100;return`<span class="${x*dir>=0?'up':'dn'}">${x>=0?'▲':'▼'} ${Math.abs(x).toFixed(1)} pp</span>`};
@@ -5424,7 +5424,7 @@ function renderWoW(){
  CH['#c6']=new Chart($('#c6'),{data:{labels:A.map(w=>lab(w.s)+(w.part?'*':'')),datasets:[{type:'bar',label:'GMV (৳)',data:A.map(w=>w.a.gmv),backgroundColor:A.map(w=>w.part?a1+'66':a1+'cc'),borderRadius:4,yAxisID:'y'},{type:'line',label:'Conversion %',data:A.map(w=>w.a.conv*100),borderColor:a2,backgroundColor:a2,borderWidth:2.5,tension:.3,yAxisID:'y1'}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{boxWidth:10,usePointStyle:true}}},scales:{x:{grid:{display:false},border:{display:false}},y:{grid:{color:gc},border:{display:false},ticks:{callback:cmp}},y1:{position:'right',grid:{display:false},border:{display:false},ticks:{callback:v=>v+'%'}}}}});
 }
 function setup(){const ds=ALL.map(r=>r.d).sort(),mn=ds[0],mx=ds[ds.length-1];F.min=mn;F.max=mx;if(!F.from||F.from<mn)F.from=mn;if(!F.to||F.to>mx)F.to=mx;
- const zs=[...new Set(ALL.map(r=>r.zone))].sort();$('#zone').innerHTML='<option>All</option>'+zs.map(z=>`<option>${esc(z)}</option>`).join('');$('#zone').value=F.zone;
+ const zs=[...new Set(ALL.map(r=>r.zone))].sort();$('#zone').innerHTML='<option>All</option>'+zs.map(z=>`<option>${esc(z)}</option>`).join('');$('#zone').value=F.zone;$('#restlist').innerHTML=[...new Set(ALL.map(r=>r.name))].sort().map(n=>`<option value="${esc(n)}">`).join('');$('#rest').value=F.rest||'';
  $('#cov').textContent=`${fmt(ALL.length)} records · ${lab(mn)} to ${lab(mx)} · ${new Set(ALL.map(r=>r.name)).size} restaurants`;sync()}
 function sync(){$('#from').value=F.from;$('#to').value=F.to;document.querySelectorAll('[data-p]').forEach(b=>{const n=+b.dataset.p,f=n?add(F.max,-(n-1)):F.min;b.classList.toggle('on',F.to===F.max&&F.from===(f<F.min?F.min:f))})}
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3500)};
@@ -5433,6 +5433,7 @@ function ingest(text){const n=parse(text);if(!n.length){toast('No valid rows fou
 function boot(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}ALL=s&&s.length?s:parse($('#seed').textContent);const mx=ALL.map(r=>r.d).sort().pop();F.to=mx;F.from=add(mx,-29);setup();render()}
 document.addEventListener('click',e=>{const p=e.target.closest('[data-p]'),h=e.target.closest('th[data-k]');if(p){const n=+p.dataset.p;F.to=F.max;F.from=n?add(F.max,-(n-1)):F.min;if(F.from<F.min)F.from=F.min;sync();render()}if(h){const k=h.dataset.k;SORT=SORT.k===k?{k,d:-SORT.d}:{k,d:k==='n'||k==='z'?1:-1};render()}});
 $('#from').onchange=e=>{F.from=e.target.value||F.min;sync();render()};$('#to').onchange=e=>{F.to=e.target.value||F.max;sync();render()};$('#zone').onchange=e=>{F.zone=e.target.value;render()};
+$('#rest').oninput=e=>{const v=e.target.value.trim().toLowerCase();if(!v){F.rest='';e.target.style.borderColor='';render();return}const hit=ALL.find(r=>r.name.toLowerCase()===v);if(hit){F.rest=hit.name;F.zone='All';$('#zone').value='All';e.target.style.borderColor='var(--a)';render()}};
 $('#q').oninput=render;$('#more').onclick=()=>{SHOWALL=!SHOWALL;render()};
 $('#pick').onclick=()=>$('#file').click();$('#file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(ingest);e.target.value=''};
 const dr=$('#drop');['dragover','dragenter'].forEach(v=>dr.addEventListener(v,e=>{e.preventDefault();dr.classList.add('hot')}));['dragleave','drop'].forEach(v=>dr.addEventListener(v,e=>{e.preventDefault();dr.classList.remove('hot')}));dr.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)f.text().then(ingest)});
