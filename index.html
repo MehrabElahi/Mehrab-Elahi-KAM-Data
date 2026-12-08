@@ -1,53 +1,22 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mehrab Data Center</title>
+<title>KAM Sales Command Center</title>
+<meta name="claude:search" content="Sales command center for a food delivery key account team. Two pages: a daily sales dashboard with KPIs, week on week, flagged restaurants and cancellations, and a restaurant deep-dive with segmentation, zones, subsidy economics and an action list. Similar to a BI scorecard.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<style>
-:root{--bg:#f4f5f9;--card:#fff;--ink:#14172b;--mut:#6b7190;--line:#e6e8f1;--a:#5b5bd6;--a2:#14b8a6;--bad:#e5484d;--good:#12a594;--warn:#f5a524;--sh:0 1px 2px rgba(20,23,43,.05),0 8px 24px rgba(20,23,43,.05);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f1a;--card:#161a2b;--ink:#eceefb;--mut:#8f95b8;--line:#262b45;--a:#8b8bff;--a2:#2dd4bf;--bad:#ff6369;--good:#3dd6c1;--sh:0 1px 2px rgba(0,0,0,.3)}}
-:root[data-theme="dark"]{--bg:#0d0f1a;--card:#161a2b;--ink:#eceefb;--mut:#8f95b8;--line:#262b45;--a:#8b8bff;--a2:#2dd4bf;--bad:#ff6369;--good:#3dd6c1;--sh:0 1px 2px rgba(0,0,0,.3)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-.w{max-width:1360px;margin:0 auto;padding:20px 20px 60px}
-header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:16px}
-h1{font-size:22px;margin:0;letter-spacing:-.02em}h1 span{background:linear-gradient(90deg,var(--a),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:var(--mut);font-size:12.5px;margin-top:2px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn,select,input[type=date],input[type=search]{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
-.btn.on{background:var(--a);border-color:var(--a);color:#fff}.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.drop{border:1.5px dashed var(--line);border-radius:14px;padding:10px 16px;color:var(--mut);font-size:13px;display:flex;gap:10px;align-items:center;margin-bottom:16px;background:var(--card)}
-.drop.hot{border-color:var(--a);color:var(--a)}
-.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:16px}
-.in{background:linear-gradient(135deg,color-mix(in srgb,var(--a) 12%,var(--card)),var(--card));border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px}
-.in b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--a);margin-bottom:3px}
-.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
-.k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--sh);position:relative;overflow:hidden}
-.k .l{color:var(--mut);font-size:12px;font-weight:500}.k .v{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:2px 0}
-.d{font-size:12px;font-weight:600}.d.u{color:var(--good)}.d.n{color:var(--bad)}.d small{color:var(--mut);font-weight:400}
-.k svg{position:absolute;right:10px;bottom:10px;opacity:.9}
-.g{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-bottom:12px}
-.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--sh);min-width:0}
-.c h3{margin:0 0 2px;font-size:14px}.c p{margin:0 0 10px;color:var(--mut);font-size:12px}
-.s12{grid-column:span 12}.s8{grid-column:span 8}.s6{grid-column:span 6}.s4{grid-column:span 4}
-.ch{position:relative;height:280px}
-.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
-th{color:var(--mut);font-weight:600;font-size:11.5px;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
-td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}td:first-child{font-weight:600;max-width:240px;overflow:hidden;text-overflow:ellipsis}
-.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
-.cg{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}.cy{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}.cr{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
-.li div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.li span:last-child{font-weight:600;white-space:nowrap}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:9}.toast.on{opacity:1}
-.foot{color:var(--mut);font-size:12px;margin-top:18px}
-#wowT th:nth-child(2),#wowT td:nth-child(2){text-align:left}#wowT th:nth-child(2),#wowT td:nth-child(2){text-align:right}#wowT td:first-child{max-width:none;overflow:visible}
-.up{color:var(--good);font-weight:600}.dn{color:var(--bad);font-weight:600}.pt{font-size:11px;color:var(--warn);font-weight:600;margin-left:6px}
-.cm{background:var(--line);color:var(--mut)}.fl{margin:0 4px 4px 0}#fT th:nth-child(3),#fT td:nth-child(3),#fT th:nth-child(4),#fT td:nth-child(4){text-align:left}#fT td:nth-child(4){white-space:normal;min-width:210px;padding-top:10px}
-@media(max-width:900px){.s8,.s6,.s4{grid-column:span 12}.ch{height:240px}}
-</style></head><body><div class="w">
-<header><div><h1>KAM <span>Sales Command Center</span></h1><div class="sub" id="cov"></div></div>
+<style>:root{--bg:#f4f5f9;--card:#fff;--ink:#14172b;--mut:#6b7190;--line:#e6e8f1;--a:#5b5bd6;--a2:#14b8a6;--bad:#e5484d;--good:#12a594;--warn:#f5a524;--p5:#8b5cf6;--p6:#0ea5e9;--sh:0 1px 2px rgba(20,23,43,.05),0 8px 24px rgba(20,23,43,.05);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f1a;--card:#161a2b;--ink:#eceefb;--mut:#8f95b8;--line:#262b45;--a:#8b8bff;--a2:#2dd4bf;--bad:#ff6369;--good:#3dd6c1;--sh:0 1px 2px rgba(0,0,0,.3)}}:root[data-theme="dark"]{--bg:#0d0f1a;--card:#161a2b;--ink:#eceefb;--mut:#8f95b8;--line:#262b45;--a:#8b8bff;--a2:#2dd4bf;--bad:#ff6369;--good:#3dd6c1;--sh:0 1px 2px rgba(0,0,0,.3)}html{scroll-padding-top:70px;scroll-behavior:smooth}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}#pg-deep .w{max-width:1360px;margin:0 auto;padding:20px 20px 60px}#pg-deep header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:12px}#pg-deep h1{font-size:22px;margin:0;letter-spacing:-.02em}#pg-deep h1 span{background:linear-gradient(90deg,var(--a),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}#pg-deep .sub{color:var(--mut);font-size:12.5px;margin-top:2px}#pg-deep .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#pg-deep .btn,#pg-deep select,#pg-deep input[type=search]{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}#pg-deep .btn.on{background:var(--a);border-color:var(--a);color:#fff}#pg-deep .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}#pg-deep nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);padding:8px 0;margin-bottom:12px;display:flex;gap:6px;overflow-x:auto}#pg-deep nav .btn{white-space:nowrap}#pg-deep h2{font-size:16px;margin:26px 0 10px;letter-spacing:-.01em}#pg-deep h2 small{color:var(--mut);font-weight:400;font-size:12.5px;margin-left:8px}#pg-deep .ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:14px}#pg-deep .in{background:linear-gradient(135deg,color-mix(in srgb,var(--a) 12%,var(--card)),var(--card));border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px}#pg-deep .in b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--a);margin-bottom:3px}#pg-deep .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:12px}#pg-deep .k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 15px;box-shadow:var(--sh)}#pg-deep .k .l{color:var(--mut);font-size:12px;font-weight:500}#pg-deep .k .v{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:2px 0}#pg-deep .k .s{font-size:12px;color:var(--mut)}#pg-deep .g{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-bottom:12px}#pg-deep .c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--sh);min-width:0}#pg-deep .c h3{margin:0 0 2px;font-size:14px}#pg-deep .c p{margin:0 0 10px;color:var(--mut);font-size:12px}#pg-deep .s12{grid-column:span 12}#pg-deep .s8{grid-column:span 8}#pg-deep .s6{grid-column:span 6}#pg-deep .s4{grid-column:span 4}#pg-deep .s3{grid-column:span 3}#pg-deep .ch{position:relative;height:280px}#pg-deep .ch.t{height:380px}#pg-deep .tw{overflow-x:auto}#pg-deep table{width:100%;border-collapse:collapse;font-size:13px}#pg-deep th{color:var(--mut);font-weight:600;font-size:11.5px;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;user-select:none}#pg-deep th[data-ek]{cursor:pointer}#pg-deep td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}#pg-deep th:first-child,#pg-deep td:first-child{text-align:left}#pg-deep td:first-child{font-weight:600;max-width:240px;overflow:hidden;text-overflow:ellipsis}#pg-deep .z2 th:nth-child(2),#pg-deep .z2 td:nth-child(2){text-align:left}#pg-deep #dd-aT th:nth-child(3),#pg-deep #dd-aT td:nth-child(3),#pg-deep #dd-aT th:nth-child(4),#pg-deep #dd-aT td:nth-child(4){text-align:left}#pg-deep #dd-aT td:nth-child(4){white-space:normal;min-width:220px}#pg-deep .chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}#pg-deep .fl{margin:0 4px 4px 0}#pg-deep .cg{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}#pg-deep .cy{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}#pg-deep .cr{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}#pg-deep .cm{background:var(--line);color:var(--mut)}#pg-deep .up{color:var(--good);font-weight:600}#pg-deep .dn{color:var(--bad);font-weight:600}#pg-deep .seg{border-left:4px solid var(--a);}#pg-deep .seg .v{font-size:22px;font-weight:700}#pg-deep .seg .t{font-weight:600;font-size:13px}#pg-deep .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:9}#pg-deep .toast.on{opacity:1}#pg-deep .foot{color:var(--mut);font-size:12px;margin-top:18px}@media(max-width:900px){#pg-deep .s8,#pg-deep .s6,#pg-deep .s4,#pg-deep .s3{grid-column:span 12}#pg-deep .ch,#pg-deep .ch.t{height:260px}}#pg-daily .w{max-width:1360px;margin:0 auto;padding:20px 20px 60px}#pg-daily header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:16px}#pg-daily h1{font-size:22px;margin:0;letter-spacing:-.02em}#pg-daily h1 span{background:linear-gradient(90deg,var(--a),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}#pg-daily .sub{color:var(--mut);font-size:12.5px;margin-top:2px}#pg-daily .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#pg-daily .btn,#pg-daily select,#pg-daily input[type=date],#pg-daily input[type=search]{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}#pg-daily .btn.on{background:var(--a);border-color:var(--a);color:#fff}#pg-daily .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}#pg-daily .drop{border:1.5px dashed var(--line);border-radius:14px;padding:10px 16px;color:var(--mut);font-size:13px;display:flex;gap:10px;align-items:center;margin-bottom:16px;background:var(--card)}#pg-daily .drop.hot{border-color:var(--a);color:var(--a)}#pg-daily .ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:16px}#pg-daily .in{background:linear-gradient(135deg,color-mix(in srgb,var(--a) 12%,var(--card)),var(--card));border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px}#pg-daily .in b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--a);margin-bottom:3px}#pg-daily .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}#pg-daily .k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--sh);position:relative;overflow:hidden}#pg-daily .k .l{color:var(--mut);font-size:12px;font-weight:500}#pg-daily .k .v{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:2px 0}#pg-daily .d{font-size:12px;font-weight:600}#pg-daily .d.u{color:var(--good)}#pg-daily .d.n{color:var(--bad)}#pg-daily .d small{color:var(--mut);font-weight:400}#pg-daily .k svg{position:absolute;right:10px;bottom:10px;opacity:.9}#pg-daily .g{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-bottom:12px}#pg-daily .c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--sh);min-width:0}#pg-daily .c h3{margin:0 0 2px;font-size:14px}#pg-daily .c p{margin:0 0 10px;color:var(--mut);font-size:12px}#pg-daily .s12{grid-column:span 12}#pg-daily .s8{grid-column:span 8}#pg-daily .s6{grid-column:span 6}#pg-daily .s4{grid-column:span 4}#pg-daily .ch{position:relative;height:280px}#pg-daily .tw{overflow-x:auto}#pg-daily table{width:100%;border-collapse:collapse;font-size:13px}#pg-daily th{color:var(--mut);font-weight:600;font-size:11.5px;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}#pg-daily td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}#pg-daily th:first-child,#pg-daily td:first-child,#pg-daily th:nth-child(2),#pg-daily td:nth-child(2){text-align:left}#pg-daily td:first-child{font-weight:600;max-width:240px;overflow:hidden;text-overflow:ellipsis}#pg-daily .chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}#pg-daily .cg{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}#pg-daily .cy{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}#pg-daily .cr{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}#pg-daily .li div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}#pg-daily .li span:last-child{font-weight:600;white-space:nowrap}#pg-daily .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:9}#pg-daily .toast.on{opacity:1}#pg-daily .foot{color:var(--mut);font-size:12px;margin-top:18px}#pg-daily #wowT th:nth-child(2),#pg-daily #wowT td:nth-child(2){text-align:left}#pg-daily #wowT th:nth-child(2),#pg-daily #wowT td:nth-child(2){text-align:right}#pg-daily #wowT td:first-child{max-width:none;overflow:visible}#pg-daily .up{color:var(--good);font-weight:600}#pg-daily .dn{color:var(--bad);font-weight:600}#pg-daily .pt{font-size:11px;color:var(--warn);font-weight:600;margin-left:6px}#pg-daily .cm{background:var(--line);color:var(--mut)}#pg-daily .fl{margin:0 4px 4px 0}#pg-daily #fT th:nth-child(3),#pg-daily #fT td:nth-child(3),#pg-daily #fT th:nth-child(4),#pg-daily #fT td:nth-child(4){text-align:left}#pg-daily #fT td:nth-child(4){white-space:normal;min-width:210px;padding-top:10px}@media(max-width:900px){#pg-daily .s8,#pg-daily .s6,#pg-daily .s4{grid-column:span 12}#pg-daily .ch{height:240px}}
+.top{max-width:1360px;margin:0 auto;padding:14px 20px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{font-weight:700;font-size:15px;letter-spacing:-.01em}.brand span{color:var(--a)}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:var(--sh)}
+.tabs button{border:0;background:transparent;color:var(--mut);font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:9px;cursor:pointer}
+.tabs button.on{background:var(--a);color:#fff}
+.page{display:none}.page.on{display:block}
+</style></head><body>
+<div class="top"><div class="brand">KAM <span>Sales Command Center</span></div><div class="tabs"><button data-pg="daily" class="on">📈 Daily Sales</button><button data-pg="restaurants">🍽️ Restaurant Deep-Dive</button></div></div>
+<div class="page on" id="pg-daily"><div class="w">
+<header><div><h1>Daily <span>Sales</span></h1><div class="sub" id="cov"></div></div>
 <div class="bar"><button class="btn" data-p="7">7D</button><button class="btn" data-p="14">14D</button><button class="btn" data-p="30">30D</button><button class="btn" data-p="0">All</button>
 <input type="date" id="from"><input type="date" id="to"><select id="zone"></select><input type="search" id="rest" list="restlist" placeholder="Search a restaurant…" autocomplete="off" style="min-width:220px"><datalist id="restlist"></datalist></div></header>
 <div class="drop" id="drop"><span>⬆</span><span>Drop your updated CSV here to add new data. It is merged by date and restaurant ID, so re-uploading never duplicates.</span>
@@ -5329,8 +5298,380 @@ th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}td
 "Oct 1, 2026",36638,Ador Khabar Hotel,Mohammadpur,Mehrab,1,1,0,0,0,1,0,20,0,0,0,0,0,5,0,222
 "Oct 1, 2026",36038,Tuktuk Tehari,Uttara,Mehrab,1,1,0,0,0,1,0,16,0,0,0,0,0,4.07,0,0
 "Oct 1, 2026",37349,Pizza Party,Mirpur,Mehrab,2,2,2,6404.1,6281.1,0,0,0,100,0,0,0,0,5,4710.825,0
-"Oct 1, 2026",36697,Taj Mahal Takeaway,Gulshan,Mehrab,1,1,0,0,0,1,0,25,0,0,0,0,0,5,0,0</script>
-<script>
+"Oct 1, 2026",36697,Taj Mahal Takeaway,Gulshan,Mehrab,1,1,0,0,0,1,0,25,0,0,0,0,0,5,0,0</script></div>
+<div class="page" id="pg-deep"><div class="w">
+<header><div><h1>Restaurant <span>Deep-Dive</span></h1><div class="sub" id="dd-cov"></div></div>
+<div class="bar"><select id="dd-zone"></select><select id="dd-min"><option value="0">All restaurants</option><option value="5">5+ requests</option><option value="10">10+ requests</option><option value="25">25+ requests</option><option value="50">50+ requests</option></select>
+<input type="search" id="dd-rest" list="dd-restlist" placeholder="Search a restaurant…" autocomplete="off" style="min-width:200px"><datalist id="dd-restlist"></datalist>
+<button class="btn pri" id="dd-pick">Upload CSV</button><button class="btn" id="dd-reset">Reset</button><button class="btn" id="dd-theme">Theme</button><input type="file" id="dd-file" accept=".csv" hidden></div></header>
+<nav id="dd-nav"><button class="btn" data-s="dd-s1">Overview</button><button class="btn" data-s="dd-s2">Cancellations</button><button class="btn" data-s="dd-s3">Zones</button><button class="btn" data-s="dd-s4">Restaurants</button><button class="btn" data-s="dd-s5">Subsidy &amp; economics</button><button class="btn" data-s="dd-s6">Action list</button></nav>
+
+<section id="dd-s1"><div class="ins" id="dd-ins"></div><div class="kp" id="dd-kp"></div>
+<div class="g"><div class="c s8"><h3>GMV concentration (Pareto)</h3><p id="dd-pNote"></p><div class="ch"><canvas id="dd-c1"></canvas></div></div><div class="c s4"><h3>Restaurant size bands</h3><p>Restaurants and GMV share by request volume</p><div class="ch"><canvas id="dd-c2"></canvas></div></div></div>
+<div class="g"><div class="c s4"><h3>Conversion distribution</h3><p>Restaurants by delivery rate (5+ requests)</p><div class="ch"><canvas id="dd-c3"></canvas></div></div><div class="c s4"><h3>Average order value bands</h3><p>Restaurants by GMV per delivered order</p><div class="ch"><canvas id="dd-c4"></canvas></div></div><div class="c s4"><h3>Does size help conversion?</h3><p>Conversion and cancel rate by size band</p><div class="ch"><canvas id="dd-c5"></canvas></div></div></div></section>
+
+<section id="dd-s2"><h2>Cancellations <small>who cancels, why, and what it costs</small></h2>
+<div class="g"><div class="c s4"><h3>Where requests end up</h3><p>Delivered vs cancelled by owner</p><div class="ch"><canvas id="dd-c6"></canvas></div></div><div class="c s4"><h3>Restaurant-linked reasons</h3><p>Logged cancel reasons tied to the restaurant</p><div class="ch"><canvas id="dd-c7"></canvas></div></div><div class="c s4"><h3>Cancel mix by zone</h3><p>Share of requests, by cancel owner</p><div class="ch"><canvas id="dd-c8"></canvas></div></div></div>
+<div class="g"><div class="c s6"><h3>Lost GMV by zone</h3><p>Total lost vs lost because of the restaurant</p><div class="ch"><canvas id="dd-c9"></canvas></div></div><div class="c s6"><h3>Biggest restaurant-caused losses</h3><p>Lost GMV attributed to the restaurant</p><div class="tw"><table class="z2"><thead id="dd-lH"></thead><tbody id="dd-lB"></tbody></table></div></div></div></section>
+
+<section id="dd-s3"><h2>Zones <small>where the business is won and lost</small></h2>
+<div class="g"><div class="c s6"><h3>GMV and conversion by zone</h3><p>Bars are GMV, line is conversion</p><div class="ch"><canvas id="dd-c10"></canvas></div></div><div class="c s6"><h3>Subsidy intensity and order value</h3><p>Bars are subsidy % of GMV, line is AOV</p><div class="ch"><canvas id="dd-c11"></canvas></div></div></div>
+<div class="g"><div class="c s12"><h3>Zone scorecard</h3><p>Every zone on every metric</p><div class="tw"><table><thead id="dd-zH"></thead><tbody id="dd-zB"></tbody></table></div></div></div></section>
+
+<section id="dd-s4"><h2>Restaurants <small>segmentation, leaderboard and brands</small></h2>
+<div class="kp" id="dd-seg"></div>
+<div class="g"><div class="c s12"><h3>Volume vs conversion map</h3><p id="dd-bNote"></p><div class="ch t"><canvas id="dd-c12"></canvas></div></div></div>
+<div class="g"><div class="c s12"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>Restaurant leaderboard</h3><p>Click a column to sort</p></div><button class="btn" id="dd-more">Show all</button></div><div class="tw"><table class="z2"><thead id="dd-th"></thead><tbody id="dd-tb"></tbody></table></div></div></div>
+<div class="g"><div class="c s12"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>Brand roll-up</h3><p>Outlets grouped by restaurant name</p></div><button class="btn" id="dd-bmode">Multi-outlet only</button></div><div class="tw"><table><thead id="dd-bH"></thead><tbody id="dd-bB"></tbody></table></div></div></div></section>
+
+<section id="dd-s5"><h2>Subsidy &amp; economics <small>what it costs and what it returns</small></h2>
+<div class="kp" id="dd-eco"></div>
+<div class="g"><div class="c s4"><h3>Who funds the subsidy</h3><p>Promo vs Pathao burn vs delivery fee discount</p><div class="ch"><canvas id="dd-c13"></canvas></div></div><div class="c s4"><h3>Does subsidy buy conversion?</h3><p>Conversion and AOV by subsidy intensity</p><div class="ch"><canvas id="dd-c14"></canvas></div></div><div class="c s4"><h3>Net contribution by zone</h3><p>Commission minus subsidy</p><div class="ch"><canvas id="dd-c15"></canvas></div></div></div>
+<div class="g"><div class="c s12"><h3>Subsidy efficiency</h3><p>Biggest subsidy spenders and what they return</p><div class="tw"><table class="z2"><thead id="dd-sH"></thead><tbody id="dd-sB"></tbody></table></div></div></div></section>
+
+<section id="dd-s6"><h2>Action list <small>who needs care, and where the money is</small></h2>
+<div class="g"><div class="c s12"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>🚩 Needs attention</h3><p id="dd-fNote"></p></div><div class="bar"><span id="dd-fSum"></span><button class="btn" id="dd-fmore"></button></div></div><div class="tw"><table id="dd-aT"><thead id="dd-aH"></thead><tbody id="dd-aB"></tbody></table></div></div></div>
+<div class="g"><div class="c s12"><h3>Recovery potential</h3><p id="dd-oNote"></p><div class="tw"><table class="z2"><thead id="dd-oH"></thead><tbody id="dd-oB"></tbody></table></div></div></div></section>
+<div class="foot">Conversion = Delivered ÷ Requests. Cancel rate = Cancelled ÷ Requests. AOV = GMV ÷ Delivered. Lost GMV potential = GMV + Lost GMV. Commission = Sales − Restaurant Received (indicative). Net contribution = Commission − Subsidy. This file is a single snapshot per restaurant, so uploading a new CSV replaces the data. Your data stays in this browser.</div></div>
+<div class="toast" id="dd-toast"></div>
+<script type="text/plain" id="dd-seed">Parse ID,Restaurant Name,Zone,POC,City,Request,Delivered,Total Cancel,Lost GMV,lost_gmv_due_to_resto,ER Cancel,Driver Cancel,System Cancel,User Cancel,resto_cancellation,cancel due to resto not accepted,restaurant_unavailable,food_unavailable,resto_update_cart_cancel,Sales,Restaurant Received,UR,GMV,Subsidy,promo_burn,pathao_burn,delivery_fee_discount,VFS
+37141,Kacchi Dine,Dhanmondi,Mehrab,Dhaka,1047,704,343,202865,22413,29,0,128,186,0,0,0,10,27,358259,301049.6825,939,406589,26392.1,22352.1,0,4040,0
+36469,Kacchi Dine,Uttara,Mehrab,Dhaka,921,756,165,126307,56754,37,0,26,102,0,0,0,19,55,440586,368489.27999999997,874,490065,38590,32730,0,5860,0
+32359,Momo House,Mirpur,Mehrab,Dhaka,479,312,167,70502,1440,6,2,102,54,3,43,0,1,3,93705.3,67494.74100000001,441,126222,9560.149999999998,5040.150000000001,0,4520,10168.7
+34076,Rice Box,Gulshan,Mehrab,Dhaka,477,237,240,193799,0,1,3,175,61,0,28,0,0,0,72918.2,55501.964,438,167695,7627.41,4427.41,0,3200,75413.8
+32048,Creative Home Kitchen,Kalabagan,Mehrab,Dhaka,384,167,217,108016,1830,7,3,172,34,1,4,1,0,3,62148.899999999994,46476.38599999999,355,84772,5561.659999999999,3151.76,1069.9,1340,8686.2
+37349,Pizza Party,Mirpur,Mehrab,Dhaka,327,248,79,225636.25000000003,6094.15,15,0,19,45,0,9,1,1,1,936929.7,679258.9125,293,953526.7,983.2,963.2,0,20,0
+35138,TFC (Tokyo Fried Chicken),Gulshan,Mehrab,Dhaka,307,150,157,133020,768,0,5,123,28,1,16,0,0,1,50727.20000000001,40074.488,280,121064,5415.150000000001,4095.15,0,1320,57375.79999999999
+37415,Elite Kitchen,Mirpur,Mehrab,Dhaka,280,225,55,164720,15691,8,0,10,37,0,7,1,2,1,881329,636740.5375,253,896858,3000,2660,0,340,0
+34065,Oven Fire,Bashundhara,Mehrab,Dhaka,278,241,37,22407,0,3,0,20,14,0,9,0,0,1,121585,91221.0025,266,136260,8098.75,5978.75,0,2120,0
+34897,Wedges Mama,Mirpur,Mehrab,Dhaka,273,28,245,93333,1444,2,0,140,103,0,136,1,1,2,7101,5236.987499999999,206,9617,732.1,392.1,0,340,789
+8453,"Momo House ",Uttara,Mehrab,Dhaka,261,223,38,30791,1035,2,0,30,6,0,24,0,1,0,139788,107712.945,253,169647,7457.44,5577.4400000000005,0,1880,15149.5
+35118,Fuchka Mama & Juice Bar,Bashundhara,Mehrab,Dhaka,238,224,14,4639,1343,2,0,4,8,0,0,0,0,4,58195,44629.684,235,72679,6014.799999999999,2634.7999999999997,0,3380,0
+33670,House of Khichuri,Dhanmondi,Mehrab,Dhaka,237,156,81,46070,3990,2,0,56,19,4,24,1,1,3,59590.2,46102.048500000004,224,83930,5969.35,2519.1,1190.25,2260,11979.55
+9539,Youngsee 2 Mini Chinese,Khilgaon,Mehrab,Dhaka,234,39,195,121503,7030.5,8,2,127,58,0,99,4,2,6,25851,20680.8,181,28335,2080.5,1460.5,0,620,0
+35813,Rice & Noodles,Gulshan,Mehrab,Dhaka,219,125,94,65203,411,2,0,68,24,0,11,1,0,0,32912,25150.007999999998,204,72395,2930.18,1170.18,0,1760,30023.2
+33703,Waffle & More,Uttara,Mehrab,Dhaka,218,186,32,17206,0,1,0,21,10,0,7,0,0,0,72883,56972.2615,208,90732,8583.849999999999,5556.849999999999,1107,1920,4460
+37348,Tanvir Home Made Food,Bashundhara,Mehrab,Dhaka,218,186,32,12491,0,3,0,22,6,1,12,0,0,0,46558.5,33611.9155,215,61185,4730.72,1314.72,436,2980,2124.5
+37149,Shei Tehari,Mohammadpur,Mehrab,Dhaka,215,98,117,57954,10410,9,0,48,49,11,44,3,5,12,36344.5,29423.55,194,47265,3965.9500000000003,1625.45,900.5,1440,3765
+9974,Hotel Marina Bangla Restora,Moghbazar - Malibagh,Mehrab,Dhaka,209,88,121,92183,6658,4,0,77,40,0,46,0,1,4,50506,38580.835,179,60168,3896.15,3176.15,0,720,3418.5
+33914,Mama Special Chotpoti & Fuchka,Mohammadpur,Mehrab,Dhaka,209,104,105,36255,1018,3,0,65,37,0,48,0,1,2,24937.5,18408.7375,187,33665,2482.9,959.4,23.5,1500,1709
+37477,Tisha's Food Lover Kitchen,Bashundhara,Mehrab,Dhaka,205,176,29,8842,0,1,0,20,8,0,14,0,0,0,40635.5,30243.8585,200,55068,9624.04,1010.84,373.2,8240,2746.3
+37392,Bangali Bhojon Bari,Banasree - Rampura,Mehrab,Dhaka,198,91,107,66484,2478,6,0,61,24,16,17,1,0,5,40293.75,29716.638000000003,174,49511,3671.56,1631.56,0,2040,2282.25
+7977,Harun Hotel And Restaurant,Mirpur,Mehrab,Dhaka,187,9,178,56246,2040,9,0,106,63,0,80,1,5,1,2318,1709.5145000000002,93,3010,783.45,323.45,0,460,122
+34969,Momo House,Mohammadpur,Mehrab,Dhaka,186,147,39,22756.130000000005,184.8,1,1,25,12,0,13,0,1,1,60313.51000000001,45187.155,172,77759.01,5194,3123,251,1820,7362.5
+6828,Shawarma House,Gulshan,Mehrab,Dhaka,185,98,87,62112,6653,7,1,45,31,3,16,0,6,0,51826,40089.340000000004,165,64462,3360.65,2920.65,0,440,4864
+224,Brahmonbaria Sumon Fucka Bilash 2,Dhanmondi,Mehrab,Dhaka,183,128,55,17906,1686,2,0,17,36,0,0,2,0,5,28801.849999999995,21622.0415,173,37399,3095.6499999999996,1138.4,17.25,1940,503.90000000000003
+34356,Brew Buddies Limited,Gulshan,Mehrab,Dhaka,179,53,126,106309,1746,2,1,88,35,0,77,0,0,1,29955,22543.256,132,35186,2573.6600000000003,2193.6600000000003,0,380,1365
+34483,"Frenzzo ",Moghbazar - Malibagh,Mehrab,Dhaka,179,79,100,62994,4387,9,0,67,24,0,38,1,6,1,43306.85,34726.938500000004,162,51784,2447.21,1655.9099999999999,651.3,140,2856.8500000000004
+30491,Fuchka Factory,Gulshan,Mehrab,Dhaka,178,46,132,53431,1119,1,0,87,44,0,72,1,0,3,13680,10807.2,146,18454,1553.8,853.8,0,700,1520
+37490,Dip Fry and Steak,Uttara,Mehrab,Dhaka,177,126,51,62118.45000000001,0,1,1,31,17,1,24,0,0,0,116016.6,86512.3875,161,124649.6,6742.5,5902.5,0,840,0
+9104,Rajdhani Biryani,Mirpur,Mehrab,Dhaka,174,108,66,21556,3455,13,0,18,35,0,0,1,5,6,34370,27152.3,155,41158,3843.5,2523.5,0,1320,0
+5387,Bismillah Biryani House,Mirpur,Mehrab,Dhaka,167,34,133,65904,1558,9,0,88,34,2,38,1,2,1,9602,7585.58,153,12641,1198.3,798.3,0,400,478
+1060,Mama Halim,Kalabagan,Mehrab,Dhaka,165,141,24,12819,1975,1,0,12,11,0,0,0,0,4,61800,47705.4,157,70570,4455,3615,0,840,0
+9707,King Elish,Mohammadpur,Mehrab,Dhaka,156,96,60,38788,1091,3,0,45,12,0,27,0,1,0,45813.35,35230.43149999999,144,59041,2871.41,1391.4099999999999,0,1480,6431.650000000001
+33741,Singapore Juice & Fuchka House,Mohammadpur,Mehrab,Dhaka,155,64,91,42020,7756,3,0,49,39,0,42,1,2,18,14007,10624.3095,136,24020,1651.9,391.9,0,1260,6003
+1408,Sky Dine Rooftop Restaurant,Gulshan,Mehrab,Dhaka,152,121,31,21429.71,263.6,2,0,21,8,0,15,0,1,0,69485.36,55143.095,145,87984.85999999999,4223.91,2903.91,0,1320,10713.5
+3122,City Mahal Chinese Restaurant & Convention Center Ltd.,Mirpur,Mehrab,Dhaka,150,124,26,45329,0,4,0,15,7,0,0,0,0,0,107880,86282.14499999999,141,115625,5750,4910,0,840,0
+37493,Mithila Homemade Kitchen,Bashundhara,Mehrab,Dhaka,148,108,40,12180,1658,6,0,21,13,0,16,1,1,3,19962.5,14624.925500000001,145,27862,5114.46,290.96,143.5,4680,834.5
+1612,Grand Moharaj Kabab & Restaurant,Mirpur,Mehrab,Dhaka,147,99,48,26111,2076,2,0,26,20,0,0,0,1,3,49535,39627.966499999995,133,55890,3828,3068,0,760,0
+2602,Pingus Kitchen,Kalabagan,Mehrab,Dhaka,143,55,88,50131,3274,1,3,57,26,1,35,0,1,7,23120,16589.164,124,32166,1950.55,1396.05,234.5,320,4289
+35827,Kebab Lounge,Uttara,Mehrab,Dhaka,142,45,97,77161,8766,10,0,52,31,4,49,6,2,3,28550,22554.5,115,31344,2789.5,2029.5,0,760,0
+36309,Bangaliyana Shad (বাঙ্গালিয়ানা স্বাদ),Kalabagan,Mehrab,Dhaka,141,62,79,33565,2572,4,1,45,29,0,33,1,2,5,20569.5,15817.945499999998,127,26923,1416,736,0,680,2285.5
+4019,Uthan Cafe & Restaurant,Dhanmondi,Mehrab,Dhaka,141,59,82,53505.75,1620.25,1,0,53,28,0,50,0,1,2,40026,30282,111,43830,1780,1240,0,540,0
+36737,Corn Dog,Dhanmondi,Mehrab,Dhaka,141,56,85,47629,557,2,0,58,21,4,36,1,0,0,24966.5,18412.799,118,29473,1382.9,1062.9,0,320,578.5
+6443,Hello Dine,Mirpur,Mehrab,Dhaka,137,81,56,30045,0,0,1,43,12,0,28,0,0,0,39424.5,32722.329,122,49419,3879.07,3159.07,0,720,4205.5
+33178,Xoxo BD,Mirpur,Mehrab,Dhaka,136,16,120,73307,1185,5,0,84,31,0,78,2,0,0,7738.4,5707.070000000001,99,10078,550.4100000000001,370.40999999999997,0,180,1365.6
+37434,Sultani Bhoj,Uttara,Mehrab,Dhaka,129,66,63,37485,2354,8,2,40,13,0,10,0,3,0,18090.5,12946.664999999999,118,27263,2139.3500000000004,1191.05,48.300000000000004,900,4165.2
+36358,Pizza24,Mirpur,Mehrab,Dhaka,128,43,85,52734,2881,1,2,49,33,0,20,0,1,6,17501.5,12907.351,111,23950,893.5500000000001,633.5500000000001,0,260,3088.5
+32006,Howladar Biryani House,Mirpur,Mehrab,Dhaka,128,47,81,35159,989,10,0,47,24,0,26,0,1,1,14924.3,11249.6395,114,20550,1977.36,1357.36,0,620,2512.95
+30696,"Ghoroa Kabar ",Mirpur,Mehrab,Dhaka,128,75,53,19112,0,0,0,34,19,0,22,0,0,0,17909.5,12894.792500000003,123,26231,1555.85,455.85,0,1100,3085.5
+36269,Allahr Dan Biryani House,Mirpur,Mehrab,Dhaka,128,65,63,27281,4138,12,0,18,33,0,0,0,2,9,15534.5,10918.998500000002,110,21294,2095.67,1255.67,0,840,1434.5
+34887,PizzArt,Mirpur,Mehrab,Dhaka,127,62,65,36755,4013,4,0,41,20,0,29,1,2,3,26917.5,19851.6615,108,34614,2134.65,1494.65,0,640,3682.5
+448,Mr.Manik Foods,Uttara,Mehrab,Dhaka,126,114,12,6871.9400000000005,831.6800000000001,0,0,4,8,0,0,0,0,3,64194.06000000001,52181.153,123,71434.06000000001,4159.3,2899.3,0,1260,0
+36494,Food Expert,Uttara,Mehrab,Dhaka,126,17,109,64245,0,0,0,76,33,0,69,0,0,0,6749.75,5419.4,96,9093,682.55,312.3,110.25,260,1065
+36591,Boishakhi Home Kitchen,Kalabagan,Mehrab,Dhaka,126,33,93,45407,5484,5,1,52,35,0,42,3,2,7,8829,6325.526999999999,120,11971,890.55,410.55,0,480,953
+36638,Ador Khabar Hotel,Mohammadpur,Mehrab,Dhaka,115,61,54,13152,5416,7,0,10,36,1,8,3,3,16,11217.5,8302.193,105,16095,1262.85,83.1,39.75,1140,977.75
+36488,Fry&Bite,Mirpur,Mehrab,Dhaka,115,24,91,39904,15941,11,0,32,48,0,0,8,2,28,6922.5,5215.6,98,10477,1778.25,1188.75,149.5,440,1768
+666,Allah'r Dan Biriyani House (Flagged),Old Dhaka,Mehrab,Dhaka,111,88,23,10531,1884,3,0,2,18,0,0,0,0,6,34956,25045.974,108,44256,3539.6,1779.6,0,1760,3884
+32972,Mama's Pizza,Uttara,Mehrab,Dhaka,111,34,77,41685,2130,1,1,48,23,4,25,0,1,2,15950,12600.5,94,18227,1023,763,0,260,0
+4736,Kebab Khazana,Bashundhara,Mehrab,Dhaka,103,62,41,27589.98,0,0,0,30,10,1,26,0,0,0,40725.979999999996,32937.934,90,45025.979999999996,1984.7,1246.7,78,660,234
+38081,Brewed Harmony Intercontinental,Dhanmondi,Mehrab,Dhaka,101,57,44,43933,0,2,0,27,15,0,7,0,0,0,54858.75,42435.054000000004,90,77006,7012.37,3652.37,0,3360,17341.25
+33041,Rose Bakery & Bistro,Gulshan,Mehrab,Dhaka,101,64,37,44905.80999999999,0,0,1,17,14,5,12,0,0,0,56722.83000000001,44685.26249999999,94,63570.08000000001,3801.56,3181.56,0,620,1502.25
+3040,Rice & Chicken,Gulshan,Mehrab,Dhaka,96,14,82,54736,684,0,1,63,18,0,37,0,0,1,4129.7,2472.4739999999997,83,10362,523.22,403.21999999999997,0,120,3927.5
+33435,Rice & Pizza House,Uttara,Mehrab,Dhaka,94,13,81,50972,1259,3,0,59,19,0,43,0,0,2,6651,5114.619,77,8374,170,150,0,20,739
+33076,Motijheel Kitchen Yard,Old Dhaka,Mehrab,Dhaka,86,39,47,39940.5,18276.5,1,0,5,41,0,0,0,1,29,30345,24276.000000000004,80,32700,1611,1211,0,400,0
+36009,Methi (মেথি),Khilgaon,Mehrab,Dhaka,85,10,75,24802,475,2,0,41,29,3,33,0,1,1,2185,1611.4375,65,2912,301.75,101.75,0,200,0
+37064,Sadbari Restaurant,Kalabagan,Mehrab,Dhaka,85,24,61,23964,2400,1,0,32,28,0,26,0,1,5,8606.400000000001,6347.219999999999,78,11471,727.72,367.72,0,360,1173.6000000000001
+36183,Foodie Wala,Mirpur,Mehrab,Dhaka,84,55,29,13511,0,0,0,16,9,4,9,0,0,0,19012.1,14064.3515,75,23447,1665.25,947.05,58.2,660,683.6999999999999
+4082,Shirin's Homemade Food,Banasree - Rampura,Mehrab,Dhaka,83,47,36,22213,0,0,0,26,10,0,22,0,0,0,20198.25,15532.4595,69,25657,2273.72,1753.72,0,520,2381.75
+37463,Seoul Spice Kitchen,Uttara,Mehrab,Dhaka,79,22,57,45662,499,0,1,38,17,1,9,0,0,1,16102.599999999999,11875.636,60,18110,729.2199999999999,529.22,0,200,255.39999999999998
+6910,Cricketers Kitchen,Gulshan,Mehrab,Dhaka,78,42,36,43527.509999999995,3521.41,3,0,24,9,0,16,0,3,0,37030.24,31475.687499999996,67,44623.35999999999,1859.24,1479.24,0,380,4809.120000000001
+4072,Quick Bite,Dhanmondi,Mehrab,Dhaka,78,42,36,20715,0,1,0,13,22,0,8,0,0,0,16813.85,13282.941499999997,65,22791,1619.25,1239.25,0,380,2967.15
+6390,Sichuan Garden Café,Old Dhaka,Mehrab,Dhaka,77,56,21,21682,410,0,0,11,10,0,0,0,0,1,30860,25999.549999999996,71,34247,1871.5,1071.5,0,800,0
+35633,Bhortar Mela,Mirpur,Mehrab,Dhaka,76,22,54,19356,1147,0,0,39,15,0,24,0,0,3,4972.5,3667.203,71,7353,527.8,207.8,0,320,877.5
+36667,Swad,Gulshan,Mehrab,Dhaka,75,23,52,58161.049999999996,1671.75,1,0,39,12,0,30,0,1,0,20920.2,16736.160000000003,64,22866.2,957.8,757.8,0,200,0
+31851,Delicious Momo,Uttara,Mehrab,Dhaka,74,28,46,21879,610,1,1,36,8,0,32,0,1,0,9352,7402.300000000001,65,13000,552.4,174.4,18,360,1720
+36284,"Soraikhana (সরাইখানা) ",Lalbagh,Mehrab,Dhaka,74,31,43,37386,0,1,0,28,14,0,22,0,0,0,13673.5,10558.32,65,19221,1366.5,780,246.5,340,3330
+36073,"Meet Up ",Mohammadpur,Mehrab,Dhaka,74,23,51,20473,4752,7,0,24,20,0,15,0,6,3,5996.95,4422.2765,65,7750,729.35,210,99.35,420,249.7
+36072,Bhorta Curry Express,Mohammadpur,Mehrab,Dhaka,69,17,52,25186,1908,2,0,14,8,28,11,2,0,2,4377.5,3096.7729999999997,64,6350,547.0500000000001,247.05,0,300,741
+36219,Royal Bangla Leaf,Gulshan,Mehrab,Dhaka,68,25,43,29448,0,0,0,30,9,4,14,0,0,0,14879,10973.262499999997,63,16976,820.4,760.4,0,60,0
+8722,Dosa King,NA,Mehrab,Dhaka,68,0,68,33753,1208,3,0,44,21,0,22,3,0,1,0,0,56,0,0,0,0,0,0
+37972,Food Expert,Dhanmondi,Mehrab,Dhaka,67,40,27,18479,649,1,0,16,10,0,0,1,0,1,12587.4,9944.045999999998,60,17254,2270.67,550.6700000000001,0,1720,2016.6
+35023,Dream Burger,Uttara,Mehrab,Dhaka,67,12,55,28285,1454,3,0,42,10,0,29,0,2,1,4558.75,3362.086,56,6021,156.5,76.5,0,80,701.25
+7678,Chef Urbana Restaurant,Kalabagan,Mehrab,Dhaka,66,45,21,13656.1,5356.200000000001,1,0,4,16,0,0,0,0,11,20194.649999999998,16559.612999999998,63,25030.649999999998,1114.9,574.9,0,540,2057
+37491,Crave Fire,Gulshan,Mehrab,Dhaka,66,52,14,9149.71,0,0,1,9,4,0,3,0,0,0,28370.85,21504.725,64,35987.350000000006,4127.0599999999995,1944.94,302.12,1880,3556.3799999999997
+36136,Food Expert,Mirpur,Mehrab,Dhaka,66,35,31,21401,0,1,0,19,11,0,16,0,0,0,13519.5,11001.539999999999,56,18288,1393.25,746.75,406.5,240,1589
+31708,Cumilla Chaat House Chotpoti Fuchka,Uttara,Mehrab,Dhaka,66,21,45,12449,200,0,0,33,12,0,29,0,0,1,3700.5,2923.395,55,5601,479.20000000000005,139.2,0,340,589.5
+34393,Bleecker BD,Dhanmondi,Mehrab,Dhaka,65,8,57,25987,4442,4,1,36,14,2,17,4,0,5,4933.75,3638.6380000000004,60,5948,229.8,209.8,0,20,362.25
+36217,Anu'S Kitchen,Gulshan,Mehrab,Dhaka,64,26,38,15793,1325,2,0,26,10,0,15,0,1,3,6630,4889.625,51,8301,1040.5,700.5,0,340,0
+34893,Bhaigna Dim Chop Ghar,Mirpur,Mehrab,Dhaka,63,12,51,23788,374,0,0,42,9,0,29,0,0,2,3465,2555.4375,52,4455,452.75,292.75,0,160,0
+35496,Momo Store,Dhanmondi,Mehrab,Dhaka,61,31,30,12447,262,2,0,18,10,0,10,0,0,1,9687,7160.024,57,13180,1081.6000000000001,700.1,21.5,360,1351.5
+34591,Abraham Kitchen,Khilgaon,Mehrab,Dhaka,61,9,52,33210,1120,1,0,42,8,1,17,1,0,1,5418,3995.775,51,6927,321,301,0,20,602
+36549,Chicken Corn Soup,Mirpur,Mehrab,Dhaka,58,2,56,20053,420,1,0,48,7,0,29,1,0,0,750,553.125,47,895,20,0,0,20,0
+33537,Momosu,Khilgaon,Mehrab,Dhaka,58,5,53,25856,970,0,0,26,27,0,17,0,0,2,2470,1821.625,45,2770,84,44,0,40,0
+37189,Sushiology,Mirpur,Mehrab,Dhaka,58,40,18,19476,0,0,0,14,4,0,9,0,0,0,40980,32374.200000000008,53,43871,2041,1721,0,320,0
+32355,SHAH PIZZERIA & DELI,Kalabagan,Mehrab,Dhaka,57,21,36,17693,3866,2,0,16,18,0,9,0,1,6,10310,7603.625,47,11596,778,478,0,300,0
+33191,El Cardo,Banasree - Rampura,Mehrab,Dhaka,56,45,11,7152.65,540.25,2,0,2,7,0,0,1,0,0,37062.9,28909.061999999998,52,43776.899999999994,2171.65,1271.65,0,900,3922
+36449,Super Kabab & Coffee,Kalabagan,Mehrab,Dhaka,55,44,11,8813.23,1493.9,1,0,3,7,0,1,0,1,1,35282.11,28225.690000000002,53,38378.11,2157.36,1817.3600000000001,0,340,438
+37432,Gollachut Bangla Restaurant,Mohammadpur,Mehrab,Dhaka,55,44,11,6040.5,2975.96,1,0,1,9,0,1,0,0,5,24075.29,18986.240999999998,55,29171.54,1870.8899999999999,1273.74,157.15,440,2183.1
+32284,Haji Kacchi,Dhanmondi,Mehrab,Dhaka,55,42,13,5521,981,1,0,3,9,0,0,0,1,1,14535,10719.5625,55,17280,1559.5,959.5,0,600,0
+4582,Zinia’s Cuisine,Mohammadpur,Mehrab,Dhaka,55,12,43,23865.5,0,0,0,32,11,0,32,0,0,0,7089.75,5228.688,53,8624.5,631.8199999999999,511.82,0,120,787.75
+37033,Cafe Prince Restaurant,Mirpur,Mehrab,Dhaka,54,26,28,13869,0,1,0,22,5,0,9,0,0,0,8392.5,6474.512500000001,53,12729,1415.05,728.55,386.5,300,1811
+34824,"Tania's Kitchen ",Mirpur,Mehrab,Dhaka,53,16,37,14877,0,1,0,31,5,0,17,0,0,0,3986.85,2977.3455000000004,49,5571,968.15,637.9,50.25,280,437.9
+36677,Ghorowa Ranna,Old Dhaka,Mehrab,Dhaka,53,16,37,12131,360,0,1,18,16,2,12,0,0,2,3929,2897.6375,47,5470,335.6,95.6,0,240,521
+400,B.K. Restaurant,Gulshan,Mehrab,Dhaka,53,22,31,8641,1743,2,0,13,16,0,13,1,1,4,5484,4223.5285,50,7811,1015.05,600.8,134.25,280,846.75
+3724,Shotorupar Rannaghor,Moghbazar - Malibagh,Mehrab,Dhaka,52,44,8,4129,0,0,0,8,0,0,0,0,0,0,11489.5,9241.814999999999,52,17961,1314.55,345.55,209,760,3391.5
+32268,MOMO Station (Cloud),Mirpur,Mehrab,Dhaka,51,5,46,19882,538,1,0,33,12,0,23,1,0,0,1049.5,787.105,42,1475,119.95,39.95,0,80,100.5
+36255,Cafe Easel,Kalabagan,Mehrab,Dhaka,51,19,32,11761,526,2,1,10,19,0,10,0,1,0,6729.3,5174.838,38,8684,540,340,0,200,747.6999999999999
+31137,Golden Delight,Uttara,Mehrab,Dhaka,50,26,24,10707,1712,3,0,11,10,0,7,0,1,2,11616,8932.704000000002,44,14886,737.6999999999999,537.7,0,200,1394
+9909,The Rooftop,Old Dhaka,Mehrab,Dhaka,50,21,29,30043.5,0,0,0,23,6,0,14,0,0,0,15981,12784.800000000001,42,17339,1458,1258,0,200,0
+5479,Autograph Live Music Cafe,Banasree - Rampura,Mehrab,Dhaka,50,28,22,14044,0,0,0,11,4,7,3,0,0,0,13642.2,10686.409,46,18037,992.81,496.71000000000004,196.09999999999997,300,2326.9
+32455,Bangali Masala Cooking Corner,Mohammadpur,Mehrab,Dhaka,49,4,45,18879,5892,4,0,22,19,0,20,3,1,9,862.2,663.0255,46,1203,135,75,0,60,84.80000000000001
+8752,Cheese's Crushed,Lalbagh,Mehrab,Dhaka,48,21,27,12197,0,1,0,22,4,0,19,0,0,0,9215,6845.35,37,10517,918.5,898.5,0,20,0
+37035,Pizza Forge,Mirpur,Mehrab,Dhaka,48,9,39,27782,540,2,0,26,11,0,16,0,1,0,4494.75,3524.5520000000006,38,7612,783.95,459.65,284.3,40,2135.95
+31032,Mokka Jilapi Ghore,Khilgaon,Mehrab,Dhaka,48,0,48,18302,1059,2,0,37,9,0,33,2,0,2,0,0,35,0,0,0,0,0,0
+4432,"Juice Time ",Gulshan,Mehrab,Dhaka,48,3,45,17129,466,1,0,33,11,0,25,1,0,0,760,560.5,41,1006,116,76,0,40,0
+36276,RamenYum,Uttara,Mehrab,Dhaka,48,40,8,6702,2314,1,0,2,5,0,1,0,0,3,21809,15939.880000000001,48,24582,1190.6,970.5999999999999,0,220,0
+6137,Waterfall Restaurant & Convention Hall,Kalabagan,Mehrab,Dhaka,47,30,17,13132,900,0,0,10,7,0,0,0,0,2,17249,14237.407500000001,40,19120,1570.5,1310.5,0,260,0
+36459,"Karaachi Dastarkhwan ",Gulshan,Mehrab,Dhaka,47,19,28,46486.549999999996,0,0,0,23,5,0,23,0,0,0,32292.749999999996,23848.125,41,33545.75,1417.7,1337.7,0,80,0
+8741,Bogura Dodi & Mistanno Vander,Dhanmondi,Mehrab,Dhaka,46,2,44,21757,3036,1,0,25,18,0,20,1,0,5,927.5,740.1625,38,1182,75,0,35,40,87.5
+32160,Yoo Momo,Mirpur,Mehrab,Dhaka,46,23,23,11877,367,3,0,17,3,0,11,1,0,0,8176.9,6233.318499999999,41,10988,1031.82,476.72,275.1,280,757
+3899,Food Palace,Gulshan,Mehrab,Dhaka,44,5,39,32153.600000000002,2427.2,2,0,29,8,0,29,1,1,2,1380.75,1132.215,38,1680.75,175,75,0,100,0
+8640,Crush Station,Dhanmondi,Mehrab,Dhaka,44,22,22,21349.5,482,0,0,17,5,0,14,0,0,1,14868,11894.400000000001,38,16316,600,480,0,120,0
+9116,"Comilla Chotpoti ",Uttara,Mehrab,Dhaka,43,5,38,11720,2279,5,0,24,9,0,24,4,1,3,926.5,731.9350000000001,37,1429,100,0,0,100,163.5
+36621,Smash & Crave Burger,Gulshan,Mehrab,Dhaka,42,11,31,22982,1010,1,2,23,5,0,7,1,0,0,7380,5520.239999999999,37,8538,407,387,0,20,0
+36036,Rajko,Old Dhaka,Mehrab,Dhaka,42,19,23,10918,1016,1,0,14,7,1,9,1,0,0,6922,5323.018,34,8414,584.5,384.5,0,200,128
+31400,SOI7,Kalabagan,Mehrab,Dhaka,42,14,28,29214.95,396,1,0,19,7,1,18,0,1,0,10425.449999999999,8340.36,35,11294.45,673,513,0,160,0
+33318,Rice Station,Gulshan,Mehrab,Dhaka,41,22,19,13010,0,0,0,13,6,0,1,0,0,0,7537.1,5954.308999999999,38,16547,883.0999999999999,663.0999999999999,0,220,7176.900000000001
+30664,Mom's Kitchen,Mohammadpur,Mehrab,Dhaka,40,15,25,7394,587,2,0,9,11,3,5,1,1,0,4422.4,3400.8234999999995,38,5877,320.4,160.4,0,160,445.6
+100608,Adiba Chocolate Mart,Gulshan,Mehrab,Dhaka,40,21,19,15213,0,0,0,17,2,0,2,0,0,0,27820,24314.68,35,30025,819.5,819.5,0,0,0
+33199,Mr. Shawarma Bangladesh,Moghbazar - Malibagh,Mehrab,Dhaka,40,14,26,10293,370,0,0,14,12,0,10,0,0,1,4770,3618.0449999999996,32,5749,624,424,0,200,0
+36186,Friends Woodfire Live Pizza and Momo,Mirpur,Mehrab,Dhaka,40,14,26,13872,0,1,0,16,6,3,5,0,0,0,6012,4433.85,38,7674,364.1,324.1,0,40,668
+33556,Pizza Panda,Mirpur,Mehrab,Dhaka,39,7,32,20295,390,1,0,22,9,0,20,0,0,1,2688,2057.052,36,3831,217.6,73.6,24,120,678
+37476,Crust & Cheese,Gulshan,Mehrab,Dhaka,39,15,24,24013,9533,4,0,3,17,0,0,2,1,6,11110.449999999999,8456.3545,37,14622,1382.15,286.41,355.73999999999995,740,2202.8099999999995
+36038,Tuktuk Tehari,Uttara,Mehrab,Dhaka,38,22,16,7722,540,1,0,8,4,3,7,0,1,0,8215,6058.5625,37,9638,916.5,616.5,0,300,0
+2718,PAPIZZA,Mirpur,Mehrab,Dhaka,38,28,10,6203,1306,0,0,5,5,0,0,0,0,3,22160,16923.380000000005,32,23896,899.6500000000001,639.65,0,260,0
+37018,Pizzaronni,Kalabagan,Mehrab,Dhaka,38,1,37,31763,2372,0,0,21,16,0,13,0,0,3,424.15,312.80799999999994,36,559,20,0,0,20,74.85
+6700,Burgerio,Moghbazar - Malibagh,Mehrab,Dhaka,38,30,8,2848,175,1,0,4,1,2,0,0,0,1,10750,8597.7125,37,12672,796.25,476.25,0,320,0
+7854,Hafij New Tehari Ghar,Dhanmondi,Mehrab,Dhaka,37,31,6,2032,271,0,0,3,3,0,0,0,0,2,19290,14226.375,36,21279,1139,659,0,480,0
+34508,Crunch,Mirpur,Mehrab,Dhaka,37,9,28,17972,963,2,0,22,4,0,18,2,0,0,3670.49,2706.989,29,4942,355,275,0,80,561.51
+33270,Ma Baba R Dua Chotpoti Fuchka House,Dhanmondi,Mehrab,Dhaka,37,31,6,1839,420,0,0,2,4,0,0,0,0,1,6230,4594.625,36,8215,651,131,0,520,0
+36815,Home Made Food,Mirpur,Mehrab,Dhaka,36,12,24,8032,1145,1,1,13,9,0,11,0,1,2,3610,2662.375,34,4368,513.5,313.5,0,200,0
+35678,WaMo,Gulshan,Mehrab,Dhaka,36,30,6,3401,0,2,0,1,3,0,1,0,0,0,10340,7951.46,36,12202,1455.25,855.25,0,600,0
+34764,Mr. Meatbox,Mirpur,Mehrab,Dhaka,36,23,13,7351,0,0,0,11,2,0,6,0,0,0,10615.2,7828.710000000001,34,12949,435,275,0,160,412.79999999999995
+35941,"The Bakehouse ",Gulshan,Mehrab,Dhaka,36,31,5,5381,2430,0,0,2,2,1,2,0,0,1,29891,23613.89,34,31847,2608.5,2448.5,0,160,0
+37447,Taste One,Gulshan,Mehrab,Dhaka,36,0,36,14725,6498,9,0,14,13,0,0,5,2,8,0,0,28,0,0,0,0,0,0
+31009,"Tommy Miah's Fried Chicken ",Nikunjo,Mehrab,Dhaka,36,6,30,12376,1550,5,0,12,13,0,9,1,2,0,1905,1564.9575,25,2277,372,252,0,120,0
+8070,Meher Cafe,Banasree - Rampura,Mehrab,Dhaka,35,2,33,24295,0,1,0,11,21,0,6,0,0,0,690,539.5245,21,810,52,32,0,20,0
+30249,"LaFiesta ",Uttara,Mehrab,Dhaka,35,11,24,9788.300000000001,2070.46,3,1,9,11,0,8,2,0,3,2830,2235.7000000000003,34,3890.46,605,405,0,200,314.46000000000004
+2682,Roaster Cafe,Moghbazar - Malibagh,Mehrab,Dhaka,34,31,3,1490,0,0,0,1,2,0,0,0,0,0,12392.75,9790.272500000003,34,14940,746.2199999999999,386.21999999999997,0,360,652.25
+2052,Hot & Crusty Bakery (H&C Bakery),Mohammadpur,Mehrab,Dhaka,34,25,9,4545,4075,0,0,0,9,0,0,0,0,8,13770,10878.3,34,15330,1148.75,648.75,0,500,0
+34905,Blue Rain Restaurant,Mirpur,Mehrab,Dhaka,33,25,8,4800,1172,4,0,1,3,0,0,0,0,1,10890,8031.375,31,12536,783.5,603.5,0,180,0
+35736,Thai Town,Mirpur,Mehrab,Dhaka,33,8,25,18201.519999999997,0,0,0,22,3,0,19,0,0,0,3150.84,2567.4750000000004,28,4240.84,308.5,150,58.5,100,478.5
+37421,Epar Opar,Gulshan,Mehrab,Dhaka,33,2,31,29018,853,0,0,25,6,0,23,0,0,1,4179,3343.2000000000003,32,4357,138,78,0,60,0
+6701,"Sat Sotero Restora ",Mirpur,Mehrab,Dhaka,32,18,14,13147,0,0,0,9,5,0,7,0,0,0,13218,10442.22,31,15313,652,552,0,100,947
+33003,Bismillah Foods & Coffee,Bashundhara,Mehrab,Dhaka,32,22,10,2969,2719,4,0,0,6,0,0,1,3,5,3788.45,2992.8755,31,5918,660,0,0,660,668.55
+32461,Food Cafe,Gulshan,Mehrab,Dhaka,32,0,32,21561,690,1,0,24,7,0,24,0,1,0,0,0,26,0,0,0,0,0,0
+34167,Yummik,Lalbagh,Mehrab,Dhaka,31,26,5,4161,1680,0,0,0,5,0,0,0,0,2,11123,8771.214,31,13844,1298,975,283,40,824
+35523,"Maple ",Khilgaon,Mehrab,Dhaka,31,9,22,11760,0,0,0,17,5,0,14,0,0,0,4200,3097.5,24,4819,357,277,0,80,0
+36697,Taj Mahal Takeaway,Gulshan,Mehrab,Dhaka,31,17,14,12670,0,0,0,9,5,0,9,0,0,0,8065,5947.9375,29,9107,351,171,0,180,0
+33051,Uttara Juice Bar,Uttara,Mehrab,Dhaka,30,20,10,3201,0,1,0,9,0,0,6,0,0,0,4832.5,3969.9145,29,6234,331.6,51.6,0,280,166.5
+36201,Afrin Kichen,Mohammadpur,Mehrab,Dhaka,30,18,12,5335,710,1,0,7,4,0,6,1,0,1,5355,3949.3334999999993,25,7428,800,600,0,200,945
+30769,Cafe Twisted Burg,Mirpur,Mehrab,Dhaka,30,16,14,4516,0,0,0,12,2,0,11,0,0,0,5265,3846.5099999999998,25,6937,716.5,596.5,0,120,541
+30660,Shahi Chotpoti & Fuchka,Mohammadpur,Mehrab,Dhaka,30,3,27,8093,499,1,0,20,6,0,19,1,0,1,654.5,517.0550000000001,24,964,0,0,0,0,115.5
+7479,TFC,Mirpur,Mehrab,Dhaka,30,11,19,5672,2550,2,0,5,12,0,5,1,1,5,2265.5,1837.3205,28,3221,195.1,35.1,0,160,294.5
+36068,Rb Fuchka House,Khilgaon,Mehrab,Dhaka,30,8,22,7036,0,1,0,17,4,0,10,0,0,0,1730,1275.875,25,2352,196,96,0,100,0
+1142,Ulta Voot,Dhanmondi,Mehrab,Dhaka,30,24,6,8090.44,0,0,0,2,4,0,0,0,0,0,27463.94,21047.1275,28,28940.94,850.5,650.5,0,200,0
+33560,"New Tong Restaurant ",Bashundhara,Mehrab,Dhaka,29,4,25,22005,0,0,0,19,6,0,17,0,0,0,1368.5,1009.274,28,1894,77.4,37.4,0,40,241.5
+37431,Waffle Zone,Mirpur,Mehrab,Dhaka,29,7,22,10048,0,0,0,13,9,0,0,0,0,0,2950,2175.625,20,3405,350,330,0,20,0
+37125,PBC,Banasree - Rampura,Mehrab,Dhaka,29,4,25,10461,0,0,0,9,16,0,5,0,0,0,969,726.7545,16,1386,205,125,0,80,171
+31895,Pizza Lovers,Khilgaon,Mehrab,Dhaka,29,13,16,12346,1369,0,0,10,6,0,6,0,0,2,10757,8498.03,28,11629,300,120,0,180,0
+36484,Alif Chotpoti & Fuchka Ghor,Mirpur,Mehrab,Dhaka,28,2,26,7262,456,1,0,19,6,0,13,1,0,0,555,409.3125,25,736,101,81,0,20,0
+7929,Bismillah Tehari Ghor,Lalbagh,Mehrab,Dhaka,27,5,22,7275,1105,1,0,15,6,0,9,0,1,2,940,742.6,23,1241,285,205,0,80,0
+34757,Roasters,Uttara,Mehrab,Dhaka,27,19,8,4366,0,0,0,4,4,0,2,0,0,0,7194.299999999999,5583.501,25,8871.3,562.88,245.88,57,260,374
+35439,Hungry For Biryani,Gulshan,Mehrab,Dhaka,27,19,8,4716,1310,0,0,1,7,0,0,0,0,4,7394.5,6000.507,27,9847,988.5,200,408.5,380,817
+7818,Insaf Cafe,Mirpur,Mehrab,Dhaka,26,2,24,12786,420,0,0,16,8,0,12,0,0,2,1089,860.31,23,1330,40,0,0,40,121
+35922,Pizza32,Dhanmondi,Mehrab,Dhaka,26,22,4,2281,0,0,0,0,4,0,0,0,0,0,11645,8588.1875,25,13111,866,526,0,340,0
+31983,Amish Niramish (Home Kitchen),Uttara,Mehrab,Dhaka,26,19,7,2337,1430,3,0,0,4,0,0,1,0,3,7947.5,5861.297,26,10547,322.05,62.05,0,260,1402.5
+36414,ARASAN Signature,Dhanmondi,Mehrab,Dhaka,26,10,16,12837,610,0,0,8,8,0,5,0,0,1,11580,9148.2,20,12301,250,210,0,40,0
+36606,Sector Five Pizza,Uttara,Mehrab,Dhaka,26,14,12,11148,620,0,0,6,6,0,3,0,0,1,7670,5976.245,23,8722,530,450,0,80,0
+34262,Dumpling Hut,Mirpur,Mehrab,Dhaka,26,3,23,19074,0,0,0,15,8,0,9,0,0,0,1700,1343,20,1883,177,117,0,60,0
+4304,Coffee Buzz,Moghbazar - Malibagh,Mehrab,Dhaka,26,6,20,10158,802,0,0,15,2,3,14,0,0,1,3587,2833.73,18,4580,224.85,204.85,0,20,633
+33572,Kazi Food Hall,Uttara,Mehrab,Dhaka,25,13,12,4265,0,0,0,10,2,0,10,0,0,0,3460,2551.75,21,4301,289,69,0,220,0
+9811,Delic Dish,Banasree - Rampura,Mehrab,Dhaka,25,10,15,15808,2269,3,0,10,2,0,9,0,2,0,6437,5127.889999999999,23,7145,284,110,54,120,54
+9706,Allah'r Dan Biriyani House,Khilgaon,Mehrab,Dhaka,25,6,19,8909,0,1,0,11,7,0,9,0,0,0,2400,1770,19,2795,353,233,0,120,0
+36034,DFC (Dostos Food Carnival),Khilgaon,Mehrab,Dhaka,25,2,23,10956,877,2,0,11,10,0,6,1,1,0,345,276.1725,21,465,40,0,0,40,0
+7276,Mamun Hotel & Restaurant,Bashundhara,Mehrab,Dhaka,25,4,21,4744,0,0,0,16,5,0,14,0,0,0,482,370.658,21,798,80,0,0,80,38
+37423,Yummy Bite,Uttara,Mehrab,Dhaka,25,0,25,14359,5912,5,0,1,19,0,0,2,0,9,0,0,24,0,0,0,0,0,0
+30686,Burger Cheese,Uttara,Mehrab,Dhaka,24,2,22,13155,849,0,0,12,10,0,11,0,0,1,779,599.0509999999999,15,991,50.4,30.4,0,20,41
+36783,Impetus Lounge,Gulshan,Mehrab,Dhaka,24,14,10,7696,0,0,0,4,6,0,4,0,0,0,7041.6,5774.1135,20,8860,673.45,533.45,0,140,782.4
+33953,Snac Corner,Dhanmondi,Mehrab,Dhaka,24,6,18,4843,340,1,0,13,4,0,12,1,0,0,1745,1286.9375,20,2108,76,36,0,40,0
+35816,Shokher Dokan,Banasree - Rampura,Mehrab,Dhaka,24,3,21,7293,0,0,0,14,7,0,5,0,0,0,525,387.1875,22,721,60,0,0,60,0
+36331,Cranky’s,Gulshan,Mehrab,Dhaka,24,8,16,16336,0,0,0,14,2,0,14,0,0,0,4529,3673.0189999999993,21,5080,283.8,183.8,0,100,0
+8784,"Bit & Bite ",Moghbazar - Malibagh,Mehrab,Dhaka,24,8,16,5963,0,0,0,10,6,0,10,0,0,1,3622,2861.38,23,4665,112.4,32.4,0,80,563
+35168,Pott Fire,Dhanmondi,Mehrab,Dhaka,24,0,24,12752,485,0,0,19,5,0,12,0,0,1,0,0,22,0,0,0,0,0,0
+8838,S.A. Food Garden Restaurant,Mirpur,Mehrab,Dhaka,24,0,24,10487,1039,2,0,18,4,0,12,1,1,0,0,0,20,0,0,0,0,0,0
+7129,Asia Hotel & Resorts,Moghbazar - Malibagh,Mehrab,Dhaka,23,8,15,24863,0,0,0,10,5,0,0,0,0,0,7479.15,6354.7675,17,9453,881.25,600,261.25,20,1194.6
+34921,Ideal Cake & Pastry,Lalbagh,Mehrab,Dhaka,23,18,5,3302,0,0,0,0,5,0,0,0,0,0,8463,6685.7699999999995,23,9547,340,220,0,120,0
+34723,Shopnar Shopno,Mirpur,Mehrab,Dhaka,23,14,9,4697,0,0,0,6,3,0,5,0,0,0,5829.200000000001,4299.0455,21,7107,200,0,0,200,277.8
+36213,Crunch,Mirpur,Mehrab,Dhaka,23,8,15,10707.1,934.45,2,3,9,1,0,7,1,1,0,4324.95,3243.7125,21,4864.95,296,176,0,120,0
+37997,Family's Kitchen,Dhanmondi,Mehrab,Dhaka,23,3,20,5659,2554,5,0,4,11,0,0,3,2,4,805,593.6875,20,993,0,0,0,0,0
+36242,Bangla Khabar,Bashundhara,Mehrab,Dhaka,23,16,7,3295,1295,1,0,2,2,2,2,1,0,2,4350,3208.125,23,5417,514.5,194.5,0,320,0
+36669,Bowlistic,Uttara,Mehrab,Dhaka,23,11,12,7255,788,1,0,10,1,0,8,0,1,0,4794.15,3661.3924999999995,22,6503,548.3299999999999,297.88,170.45,80,809.4
+9001,Barishal Hotel and Restaurant,Kalabagan,Mehrab,Dhaka,22,17,5,1444,0,0,0,3,2,0,2,0,0,0,5357,4063.2844999999998,21,6452,354,14,0,340,0
+9039,New Ahar Restora,Bashundhara,Mehrab,Dhaka,22,8,14,3119,0,0,0,9,5,0,9,0,0,0,1170.5,924.695,21,1766,178,18,0,160,79.5
+6197,Grand Royal Castle,Lalbagh,Mehrab,Dhaka,22,13,9,5037,0,0,0,5,4,0,4,0,0,0,9379,7409.410000000001,20,10543,532,352,0,180,341
+35945,Khabar Ghor,Dhanmondi,Mehrab,Dhaka,22,3,19,4615,360,0,0,16,3,0,14,0,0,2,501.5,369.86150000000004,17,798,60,0,0,60,88.5
+36407,Momos Kitchen House,Khilgaon,Mehrab,Dhaka,22,11,11,3923,760,0,0,2,9,0,0,0,0,2,3050,2138.75,18,3733,243,143,0,100,0
+36604,Yeasir Fuchka & Food Corner,Khilgaon,Mehrab,Dhaka,22,8,14,4745,900,1,0,4,9,0,2,0,0,2,1970,1452.875,18,2622,264,164,0,100,0
+36548,Dumpling Flavours,Bashundhara,Mehrab,Dhaka,22,9,13,8392,596,1,0,7,2,3,5,0,1,0,3860,2846.75,21,4405,334.5,294.5,0,40,0
+32148,"Sushi Express Dhaka ",Gulshan,Mehrab,Dhaka,22,13,9,11055,0,0,0,7,2,0,6,0,0,0,12452.6,9183.7925,20,15144,708.26,588.26,0,120,1750.3999999999999
+32080,The Dhaka,Dhanmondi,Mehrab,Dhaka,21,3,18,14603.800000000001,1386.25,1,0,11,5,1,9,1,0,1,1110.8999999999999,833.175,16,1317.8999999999999,66.65,46.65,0,20,0
+35823,Water Garden Restaurant & Convention Hall,Moghbazar - Malibagh,Mehrab,Dhaka,21,2,19,22062,3244,3,0,8,8,0,5,1,2,0,900,711,16,1020,40,0,0,40,0
+34590,Food Kitchen Restaurant,Gulshan,Mehrab,Dhaka,21,1,20,12303,362,1,0,16,3,0,12,1,0,0,153.75,120.95,19,283,30.25,0,10.25,20,41
+34989,Hello Cha,Mirpur,Mehrab,Dhaka,21,2,19,7244,470,2,0,13,4,0,9,0,1,0,369,279.8865,16,584,40,0,0,40,41
+31132,Masha Allah Hot Burger,Moghbazar - Malibagh,Mehrab,Dhaka,20,0,20,7941,502,1,0,10,9,0,8,1,0,0,0,0,18,0,0,0,0,0,0
+8917,Indian Dhaba,Old Dhaka,Mehrab,Dhaka,20,0,20,12010.85,470.96000000000004,1,0,9,10,0,9,0,1,0,0,0,15,0,0,0,0,0,0
+37128,Selim's Kitchen,Banasree - Rampura,Mehrab,Dhaka,20,4,16,11069,0,0,1,11,4,0,9,0,0,0,2022,1491.225,19,2500,100,40,0,60,198
+36581,Chilliflex,Bashundhara,Mehrab,Dhaka,20,18,2,2236,0,0,0,1,0,1,1,0,0,0,7437.150000000001,5729.6955,20,10818,710.75,238.8,331.95,140,1926.9
+35825,House of the Momo,Dhanmondi,Mehrab,Dhaka,20,6,14,8574,0,0,0,9,5,0,6,0,0,0,2459.75,1814.0735,19,3450,190,150,0,40,560.25
+35641,Teriyaki Boy,Gulshan,Mehrab,Dhaka,20,2,18,25498.12,0,0,0,11,6,1,8,0,0,0,2506.44,2177.251,17,3274.4399999999996,418.75,250,148.75,20,446.25
+8092,Jahan Food Corner,Mirpur,Mehrab,Dhaka,19,5,14,5331,436,2,0,7,4,1,3,1,0,0,1316.15,1012.1225000000001,17,1811,148.91,108.91,0,40,131.85
+37344,Chillpress,Mohammadpur,Mehrab,Dhaka,19,2,17,5859,568,0,0,9,8,0,7,0,0,2,349,257.3875,18,485,40,0,0,40,0
+8771,Good Time,Bashundhara,Mehrab,Dhaka,19,14,5,2504,1994,1,0,0,4,0,0,1,0,3,5340,4106.46,19,6180,162,162,0,0,0
+36290,Flavor Hood,Uttara,Mehrab,Dhaka,19,2,17,7456,1455,2,0,8,7,0,8,1,1,1,634.5,467.94899999999996,17,832,75,75,0,0,70.5
+33941,Woodrose - the book cafe,Uttara,Mehrab,Dhaka,19,14,5,2400,0,0,0,3,2,0,3,0,0,0,7663,5699.4,16,9125,912.9,687.9,65,160,477
+34568,Tiffin Kary,Mirpur,Mehrab,Dhaka,18,3,15,5214,0,0,0,12,3,0,10,0,0,0,700,516.25,16,1029,115,75,0,40,40
+31931,Deliz,Gulshan,Mehrab,Dhaka,18,8,10,7712,1044,2,0,8,0,0,8,0,2,0,3100,2449,16,3706,489.75,389.75,0,100,0
+2038,Hot & Crusty Bakery (H&C Bakery),Kalabagan,Mehrab,Dhaka,17,10,7,2772,1834,0,0,1,6,0,0,0,0,5,4470,3531.3,17,5070,426.5,226.5,0,200,0
+36446,Bismillah Chotpoti & Fuchka House,Khilgaon,Mehrab,Dhaka,17,6,11,2958,145,0,0,5,3,3,2,0,0,1,1120,826,17,1540,133,33,0,100,15
+32979,Red Onion,Khilgaon,Mehrab,Dhaka,17,6,11,4904,414,0,0,3,8,0,2,0,0,1,2753.1,2146.3185,13,3196,107.95,30,37.95,40,37.95
+33281,Texas Flame,Gulshan,Mehrab,Dhaka,17,5,12,15385,0,0,0,9,3,0,8,0,0,0,5680,4487.2,12,6011,235,215,0,20,0
+36840,Sea Lounge,Mirpur,Mehrab,Dhaka,17,5,12,10152.25,505.75,1,0,7,2,2,5,0,1,0,4478.25,3493.0350000000008,16,4790.25,247.5,207.5,0,40,0
+36408,Delicious Choco,Old Dhaka,Mehrab,Dhaka,17,1,16,10761,1543,0,0,11,5,0,3,0,0,3,350,258.125,14,410,20,0,0,20,0
+31149,Five Star Fried Chicken Palace,Mirpur,Mehrab,Dhaka,17,4,13,5684,0,0,0,10,3,0,7,0,0,0,1160,892.04,17,1400,160,100,0,60,0
+34120,"Jusip ",Khilgaon,Mehrab,Dhaka,17,4,13,5895,493,0,0,7,6,0,5,0,0,1,1564.8000000000002,1154.04,16,1944,95,75,0,20,71.19999999999999
+36998,Red Onion,Uttara,Mehrab,Dhaka,17,5,12,7392,3298,3,0,2,7,0,0,2,0,4,1051.9,831.001,15,1463,120.38,40.38,0,80,92.1
+34563,Tabarak Cafe,Mirpur,Mehrab,Dhaka,17,1,16,6828,1386,4,0,9,3,0,9,1,3,0,90,66.375,14,160,20,0,0,20,10
+5076,Mrm Cake Shop,Mirpur,Mehrab,Dhaka,17,4,13,11651,868,1,0,9,3,0,5,0,0,1,3307.5,2439.276,14,4263,95,75,0,20,492.5
+33976,Cloud Burg,Dhanmondi,Mehrab,Dhaka,16,4,12,8248,500,0,0,11,1,0,8,0,0,1,1787.5,1318.276,10,2381,115,115,0,0,196.5
+34323,Kulfido,Mohammadpur,Mehrab,Dhaka,16,0,16,6137,3023,2,0,0,14,0,0,2,0,7,0,0,15,0,0,0,0,0,0
+7968,Sss Shawarma House,Old Dhaka,Mehrab,Dhaka,16,0,16,8912.27,1228.8500000000001,1,0,10,5,0,10,1,0,0,0,0,12,0,0,0,0,0,0
+7820,MasterChef Lounge,Uttara,Mehrab,Dhaka,16,3,13,7526,810,2,0,9,2,0,9,1,0,0,1650,1303.5,13,1841,60,0,0,60,0
+37211,Tiffin,Mohammadpur,Mehrab,Dhaka,16,3,13,6859,797,1,0,9,3,0,8,0,1,1,1086,814.5015000000001,14,1283,92.9,72.9,0,20,0
+9667,Blue Salt,Gulshan,Mehrab,Dhaka,16,5,11,11316,4120,2,0,6,3,0,6,2,0,0,2690,2125.1,13,2990,142,42,0,100,0
+9185,Kashbon Sweets,Mirpur,Mehrab,Dhaka,15,0,15,10000,0,0,0,12,3,0,6,0,0,0,0,0,13,0,0,0,0,0,0
+36431,Booom Fast Food,Mirpur,Mehrab,Dhaka,15,0,15,5143,680,1,0,12,2,0,10,1,0,0,0,0,13,0,0,0,0,0,0
+4276,Ocaso Skyscape,Uttara,Mehrab,Dhaka,15,11,4,4944.799999999999,0,1,0,1,1,1,1,0,0,0,9941.4,7754.292000000001,15,10993.4,165,145,0,20,1052
+34582,Soft Coconut Pudding BD,Uttara,Mehrab,Dhaka,15,4,11,6116,3578,2,0,0,9,0,0,2,0,5,2772,2044.35,13,3137,104.8,64.8,0,40,108
+36319,Cox's Bazar Live Sea Food,Mohammadpur,Mehrab,Dhaka,15,0,15,11791,4184,1,0,3,11,0,0,1,0,5,0,0,12,0,0,0,0,0,0
+34437,Himu's Delights,Khilgaon,Mehrab,Dhaka,15,2,13,11001,0,2,0,8,3,0,8,0,0,0,795,628.05,11,924,60,40,0,20,0
+36997,Red Onion,Moghbazar - Malibagh,Mehrab,Dhaka,15,12,3,1278,340,0,0,2,1,0,0,0,0,1,4812,3816.964,15,6340,266.58000000000004,66.98,19.6,180,758.4000000000001
+8360,Misty Bari Sweets And Bekary,Mirpur,Mehrab,Dhaka,15,2,13,9466,441,0,0,9,4,0,8,0,0,1,382.5,302.175,15,573,140,100,0,40,67.5
+37427,SpoonLight Restaurant,Moghbazar - Malibagh,Mehrab,Dhaka,15,7,8,4129,910,1,0,4,3,0,3,0,1,1,4931.5,3636.976,13,5511,126,106,0,20,143.5
+31438,Joss Juice,Gulshan,Mehrab,Dhaka,14,1,13,8334,0,0,0,10,3,0,9,0,0,0,870,687.3,12,930,87,87,0,0,0
+8388,TFC,Mirpur,Mehrab,Dhaka,14,10,4,1659,0,0,0,3,1,0,0,0,0,0,4011.15,3168.8084999999996,13,5076,234.9,134.9,0,100,411.85
+36241,Istanbul Restaurant Dhaka,Gulshan,Mehrab,Dhaka,14,10,4,9610,589,1,0,3,0,0,2,1,0,0,19601.93,16073.583499999999,13,20492.43,780,720,0,60,231.5
+36705,BhojShobha (ভোজসভা),Kalabagan,Mehrab,Dhaka,14,0,14,5474,4581,1,0,0,13,0,0,0,0,12,0,0,14,0,0,0,0,0,0
+31401,"SOI3 ",Kalabagan,Mehrab,Dhaka,14,3,11,9025,5676,5,1,3,2,0,2,1,4,1,1000,799.9959999999999,14,1195,40,0,0,40,0
+34501,Dessert Cafe,Mirpur,Mehrab,Dhaka,14,3,11,3309,0,1,0,8,2,0,5,0,0,0,408,300.8895,11,706,60,0,0,60,72
+34381,Lakeshore Bakery,Gulshan,Mehrab,Dhaka,13,2,11,22060,942,0,0,7,4,0,7,0,0,1,3150,2677.5,10,3270,80,40,0,40,0
+1412,Luncheon Multi Chinese Restaurant,Banasree - Rampura,Mehrab,Dhaka,12,5,7,3166,0,0,0,4,2,1,4,0,0,0,896.75,644.6975,10,1388,113.18,13.18,0,100,158.25
+7779,Shahi Delhi Darbar,Bashundhara,Mehrab,Dhaka,12,8,4,4261,775,1,0,1,2,0,0,1,0,0,5780,4566.2,10,6369,526,446,0,80,0
+30740,"Miss Fried ",Kalabagan,Mehrab,Dhaka,12,2,10,5061,501,1,0,7,2,0,2,1,0,0,866.15,638.7829999999999,9,1146,121.83,101.83,0,20,152.85
+32251,Platinum Juice Corner (Flagged),Gulshan,Mehrab,Dhaka,12,10,2,570,260,1,0,0,1,0,0,0,1,0,3157,2494.0299999999997,12,3786,309.6,149.6,0,160,0
+36079,Chacha Biryani House (চাচা বিরিয়ানী হাউজ),Dhanmondi,Mehrab,Dhaka,12,1,11,4835,365,1,0,6,4,0,0,0,0,1,400,295,11,460,40,40,0,0,0
+31169,Salt N' Grill,Mirpur,Mehrab,Dhaka,11,0,11,6515,952.5,1,0,8,2,0,7,1,0,0,0,0,9,0,0,0,0,0,0
+35958,Sizzling Yard,Dhanmondi,Mehrab,Dhaka,11,1,10,5453.4,0,0,0,6,3,1,6,0,0,0,409.5,307.125,8,469.5,120,100,0,20,0
+36559,NOON,Mohammadpur,Mehrab,Dhaka,11,5,6,1858,0,0,0,2,4,0,2,0,0,0,1245,958.9765,11,1868,135.3,0,55.300000000000004,80,219.70000000000002
+7052,Sufi's Kitchen (Flagged),Lalbagh,Mehrab,Dhaka,11,7,4,1104,0,0,0,0,4,0,0,0,0,0,1750,1474.375,11,2204,253,133,0,120,0
+35174,The Dhaka Indian & Continental,Dhanmondi,Mehrab,Dhaka,10,2,8,4781.55,0,0,0,4,4,0,3,0,0,0,3236.1000000000004,2427.0750000000003,9,3397.1000000000004,70,70,0,0,0
+6648,R. Haque Food Gallery,Banasree - Rampura,Mehrab,Dhaka,10,2,8,3136,0,1,0,6,1,0,5,0,0,0,1305,1030.95,9,1571,150,150,0,0,145
+34130,Noor Cafe & Restaurant,Uttara,Mehrab,Dhaka,10,1,9,4644,698,1,0,6,2,0,6,0,1,0,143.2,116.13099999999999,10,239,20,0,0,20,35.8
+9179,Sourov's Kitchen,Mirpur,Mehrab,Dhaka,10,1,9,5139,588,1,0,5,3,0,2,0,0,1,299,220.5125,8,359,20,0,0,20,0
+34761,"Biriyani Kingdom ",Uttara,Mehrab,Dhaka,10,0,10,4457,3069,3,0,1,6,0,0,2,1,3,0,0,10,0,0,0,0,0,0
+36206,Kabab Bari,Mirpur,Mehrab,Dhaka,10,8,2,1021,0,0,0,1,1,0,0,0,0,0,2605,1921.1875,10,3127,140,80,0,60,0
+8399,Meher Cafe,Banasree - Rampura,Mehrab,Dhaka,10,1,9,4202,0,0,0,5,4,0,4,0,0,0,288,227.52,7,385,48.8,28.8,0,20,32
+35837,"Azan's Food & Flavour ",Mirpur,Mehrab,Dhaka,10,0,10,8401,1768,2,0,4,4,0,3,2,0,0,0,0,6,0,0,0,0,0,0
+30314,Juice n' Blues,Gulshan,Mehrab,Dhaka,10,8,2,1695,375,1,0,0,1,0,0,0,1,0,6667.5,5334,9,7147.5,500,500,0,0,0
+36220,Anita'S Kitchen,Banasree - Rampura,Mehrab,Dhaka,9,2,7,2664,240,0,0,5,2,0,0,0,0,1,333,245.5875,8,509,0,0,0,0,37
+38026,Food Castle,Mohammadpur,Mehrab,Dhaka,9,5,4,3144,0,0,0,1,3,0,0,0,0,0,2662.5,1963.5885,6,3878,119.75,119.75,0,0,887.5
+33883,KKFC Restaurant,Mirpur,Mehrab,Dhaka,9,3,6,2300,1551,3,0,0,3,0,0,0,2,2,1224.1,902.7685000000001,9,1459,68,48,0,20,54.9
+34418,Lounge3,Uttara,Mehrab,Dhaka,9,0,9,21418.72,2452.38,0,0,3,6,0,3,0,0,1,0,0,7,0,0,0,0,0,0
+37346,Cravings Express,Moghbazar - Malibagh,Mehrab,Dhaka,9,0,9,4784,398,1,0,6,2,0,3,0,1,0,0,0,8,0,0,0,0,0,0
+31544,Gyoza,Mirpur,Mehrab,Dhaka,9,7,2,1200,0,0,0,1,1,0,0,0,0,0,2118.5,1673.615,9,2657,234.1,134.1,0,100,111.5
+36433,Homi Momos,Nikunjo,Mehrab,Dhaka,8,5,3,1414,0,1,0,1,0,1,0,0,0,0,1759.6,1297.705,8,2182,250.8,210.8,0,40,122.4
+9009,Dhakaiya Chotpoti-Fuchka & Doi Fuchka,Uttara,Mehrab,Dhaka,8,1,7,2112,0,0,0,7,0,0,7,0,0,0,256,214.88,7,380,36,0,16,20,48
+34247,London Espresso,Kalabagan,Mehrab,Dhaka,8,8,0,0,0,0,0,0,0,0,0,0,0,0,2828,2131.3645,8,3888,218.15,16.15,62,140,510
+8999,Shafiq Mamar Chotpoti Fuchka,Uttara,Mehrab,Dhaka,8,0,8,2907,0,0,0,6,2,0,6,0,0,0,0,0,6,0,0,0,0,0,0
+35972,Arman's Kitchen,Mohammadpur,Mehrab,Dhaka,8,2,6,2644,540,0,0,3,3,0,2,0,0,1,621,471.0285,8,810,87.7,47.7,0,40,69
+33128,Humble Crumble,Bashundhara,Mehrab,Dhaka,8,0,8,2621,0,0,0,6,2,0,6,0,0,0,0,0,7,0,0,0,0,0,0
+34788,The Grill Master,Uttara,Mehrab,Dhaka,7,0,7,6579,2559,1,0,4,2,0,3,1,0,0,0,0,6,0,0,0,0,0,0
+37391,Pluto's Den,Dhanmondi,Mehrab,Dhaka,7,0,7,2258,0,0,0,6,1,0,6,0,0,0,0,0,6,0,0,0,0,0,0
+31570,Pizza Burgerry,Mirpur,Mehrab,Dhaka,7,3,4,2540,520,0,0,2,2,0,0,0,0,1,1053,831.87,7,1356,101.4,41.4,0,60,117
+37983,Lucky Crab,Khilgaon,Mehrab,Dhaka,7,4,3,4645,0,1,0,0,2,0,0,0,0,0,3050,2249.375,6,3332,40,40,0,0,0
+36221,"Cryptails ",Mirpur,Mehrab,Dhaka,7,2,5,2150,469,1,0,3,1,0,0,0,1,0,1085.4,800.4825,7,1442,207.2,187.2,0,20,134.6
+9363,"Tonoy's Kitchen ",Khilgaon,Mehrab,Dhaka,7,2,5,3492,0,3,0,1,1,0,1,0,0,0,445.5,342.58950000000004,4,623,40,0,0,40,49.5
+34815,Shahara’s Kitchen,Lalbagh,Mehrab,Dhaka,6,1,5,1223,0,0,0,5,0,0,3,0,0,0,202.5,155.7225,4,285,20,0,0,20,22.5
+36845,Sichuan Hotpot Dhaka,Gulshan,Mehrab,Dhaka,6,2,4,3408,0,0,0,3,1,0,3,0,0,0,2000,1496,6,2620,80,0,0,80,500
+34488,VIP's Restaurant,Mirpur,Mehrab,Dhaka,6,0,6,5261,890,1,0,5,0,0,5,0,1,0,0,0,5,0,0,0,0,0,0
+35124,"Hot Box ",Gulshan,Mehrab,Dhaka,6,0,6,4390.75,1455.75,1,0,0,5,0,0,1,0,2,0,0,5,0,0,0,0,0,0
+37093,Food Expert,Mohammadpur,Mehrab,Dhaka,6,1,5,2099,0,0,0,4,1,0,4,0,0,0,216,170.64000000000001,6,319,20,0,0,20,24
+7781,Burger Bites,Bashundhara,Mehrab,Dhaka,6,4,2,1022,0,1,0,1,0,0,1,0,0,0,2355,1860.45,6,2625,391.75,371.75,0,20,0
+1538,Steakout,Gulshan,Mehrab,Dhaka,6,2,4,5889.08,0,0,0,3,1,0,3,0,0,0,1386.52,1136.956,6,1576.02,40,40,0,0,69.5
+1598,Kallyanpur Shawarma House (Flagged),Mirpur,Mehrab,Dhaka,6,1,5,2242,0,0,0,1,4,0,0,0,0,0,144,116.78399999999999,3,220,20,0,0,20,16
+34840,Jerry Bees,Gulshan,Mehrab,Dhaka,6,0,6,10458,0,0,0,6,0,0,4,0,0,0,0,0,6,0,0,0,0,0,0
+37413,Unique Food,Jatrabari,Mehrab,Dhaka,5,0,5,1309,140,1,0,4,0,0,0,1,0,0,0,0,4,0,0,0,0,0,0
+8416,Mexican Sub & Thai,Old Dhaka,Mehrab,Dhaka,5,2,3,2161.2,344.93,1,0,2,0,0,2,1,0,0,572.51,440.82949999999994,5,772.26,20,0,0,20,39.75
+36227,Black Pepper,Gulshan,Mehrab,Dhaka,5,3,2,987,0,1,0,1,0,0,0,0,0,0,1774,1308.325,4,1962,100,100,0,0,0
+36394,Atasha Food Palace,Mirpur,Mehrab,Dhaka,4,0,4,1096,0,0,0,3,1,0,3,0,0,0,0,0,4,0,0,0,0,0,0
+36885,Tiffin,Dhanmondi,Mehrab,Dhaka,4,2,2,1485,0,1,0,1,0,0,0,0,0,0,697,522.7525,4,817,40,0,0,40,0
+37395,Al Hijaz Cafe,Uttara,Mehrab,Dhaka,4,0,4,2984,2984,0,0,0,4,0,0,0,0,4,0,0,4,0,0,0,0,0,0
+36094,Royal Park Residence Hotel,Gulshan,Mehrab,Dhaka,4,2,2,2200,0,0,0,2,0,0,0,0,0,0,1735,1279.5625,3,1855,60,40,0,20,0
+4449,Attin Arabian Restaurant,Gulshan,Mehrab,Dhaka,4,0,4,7065,0,0,0,1,3,0,1,0,0,0,0,0,4,0,0,0,0,0,0
+7861,The Pepperoni Express,Kalabagan,Mehrab,Dhaka,4,2,2,3910.5,0,0,0,2,0,0,2,0,0,0,1743,1481.55,3,1875,40,0,0,40,0
+35817,FOODELUX,Uttara,Mehrab,Dhaka,4,3,1,643,643,0,0,0,1,0,0,0,0,1,2125,1567.1875,4,2345,260,200,0,60,0
+34606,MashAllah Shawarma House,Moghbazar - Malibagh,Mehrab,Dhaka,4,0,4,1730,0,0,0,3,1,0,3,0,0,0,0,0,4,0,0,0,0,0,0
+4597,Bosphorus,Gulshan,Mehrab,Dhaka,4,2,2,2404.0299999999997,2404.0299999999997,1,0,0,1,0,0,0,1,1,2258.0299999999997,1950.1175,3,2401.0299999999997,109,69,0,40,0
+36200,Mama Chotpoti,Gulshan,Mehrab,Dhaka,4,0,4,892,490,0,0,0,4,0,0,0,0,2,0,0,3,0,0,0,0,0,0
+37242,Pizza N' Bites,Uttara,Mehrab,Dhaka,3,3,0,0,0,0,0,0,0,0,0,0,0,0,1895,1459.145,3,2185,125,125,0,0,95
+4658,Madness Pizza (Flagged),Uttara,Mehrab,Dhaka,3,3,0,0,0,0,0,0,0,0,0,0,0,0,990,782.0999999999999,3,1289,214,154,0,60,110
+789,Daily Want (Chinese & Fast Food),Gulshan,Mehrab,Dhaka,3,0,3,1844,0,1,0,0,2,0,0,0,0,0,0,0,3,0,0,0,0,0,0
+35976,Faalwala,Gulshan,Mehrab,Dhaka,3,1,2,2011,0,0,0,1,1,0,1,0,0,0,724.5,572.355,3,865,0,0,0,0,80.5
+4364,Mumbai Express,Uttara,Mehrab,Dhaka,3,3,0,0,0,0,0,0,0,0,0,0,0,0,1786.0500000000002,1393.119,3,2175.05,474,414,0,60,189
+36999,Lunch Villa,Uttara,Mehrab,Dhaka,3,0,3,1118,789,2,0,0,1,0,0,1,0,1,0,0,3,0,0,0,0,0,0
+37000,Lunch Villa,Moghbazar - Malibagh,Mehrab,Dhaka,2,2,0,0,0,0,0,0,0,0,0,0,0,0,527.65,416.8435,2,688,20,0,0,20,40.35
+35511,Food & Furti,Mohammadpur,Mehrab,Dhaka,2,0,2,762,0,0,0,1,1,0,1,0,0,0,0,0,2,0,0,0,0,0,0
+36546,Meals On Door,Bashundhara,Mehrab,Dhaka,2,2,0,0,0,0,0,0,0,0,0,0,0,0,1240,914.5,2,1370,40,0,0,40,0
+35779,Homefectionery,Gulshan,Mehrab,Dhaka,2,1,1,378,0,0,0,1,0,0,1,0,0,0,240,177,2,301,20,0,0,20,0
+9612,Time Square Dine,Khilgaon,Mehrab,Dhaka,1,1,0,0,0,0,0,0,0,0,0,0,0,0,801.4599999999999,625.1335,1,998.1599999999999,0,0,0,0,134.7
+37982,Box Catering,Gulshan,Mehrab,Dhaka,1,0,1,1296,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0
+36531,Habib's Barakah House,Moghbazar - Malibagh,Mehrab,Dhaka,1,0,1,260,260,0,0,0,1,0,0,0,0,1,0,0,1,0,0,0,0,0,0
+35960,Tasty Cake BD,Mirpur,Mehrab,Dhaka,1,0,1,1327,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0
+37627,Tiffin,NA,Mehrab,Dhaka,1,0,1,414,0,0,0,1,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0
+38067,The Tasty Apron,Uttara,Mehrab,Dhaka,1,0,1,430,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0
+38129,Alamin Doi Chira & Juice,Gulshan,Mehrab,Dhaka,1,1,0,0,0,0,0,0,0,0,0,0,0,0,300,221.25,1,380,0,0,0,0,0</script></div>
+<script>(function(){
 const $=s=>document.querySelector(s),KEY='kam_dash_v1',MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
 let ALL=[],F={from:'',to:'',zone:'All'},CH={},SORT={k:'gmv',d:-1},SHOWALL=false;
 const iso=s=>{s=String(s||'').trim();let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);if(m)return m[0];m=/(\w{3})\w*\s+(\d+),\s*(\d{4})/.exec(s);if(!m||!(m[1] in MON))return null;return m[3]+'-'+String(MON[m[1]]+1).padStart(2,'0')+'-'+String(+m[2]).padStart(2,'0')};
@@ -5440,5 +5781,121 @@ const dr=$('#drop');['dragover','dragenter'].forEach(v=>dr.addEventListener(v,e=
 $('#reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}boot();toast('Reset to the original dataset')};
 $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark';render()};
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>render());
-boot();
-</script></body></html>
+window.DAILY={render};boot();})();</script>
+<script>(function(){
+const $=s=>document.querySelector(s),KEY='kam_resto_v1',LAB0='Resto-wise sales data · 08/12';
+let ALL=[],LAB=LAB0,F={zone:'All',min:0,rest:''},CH={},SORT={k:'gmv',d:-1},SH=false,BR=false,FLALL=false,FLR=[],GC='';
+const N=v=>parseFloat(String(v||'').replace(/,/g,''))||0,fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
+const cmp=n=>{const a=Math.abs(n);return(n<0?'-':'')+(a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(1)+'K':fmt(a))},tk=n=>(n<0?'-৳':'৳')+cmp(Math.abs(n)),pc=n=>(n*100).toFixed(1)+'%';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const chip=(t,c,x='')=>`<span class="chip ${c} ${x}">${t}</span>`,cc=v=>v>=.6?'cg':v>=.35?'cy':'cr',kc=v=>v>=.7?'cr':v>=.5?'cy':'cg';
+const K=['req','del','canc','lost','lostR','er','drv','sys','usr','oth','rc','rna','ru','fu','rcart','sales','recv','ur','gmv','sub','pb','ab','dfd','vfs','com'];
+function norm(o){if(!o['Parse ID']&&!o['Restaurant Name'])return null;const r={id:String(o['Parse ID']||''),name:(o['Restaurant Name']||'').trim()||'Unknown',zone:(o.Zone||'').trim()||'Unknown',req:N(o.Request),del:N(o.Delivered),canc:N(o['Total Cancel']),lost:N(o['Lost GMV']),lostR:N(o.lost_gmv_due_to_resto),er:N(o['ER Cancel']),drv:N(o['Driver Cancel']),sys:N(o['System Cancel']),usr:N(o['User Cancel']),rc:N(o.resto_cancellation),rna:N(o['cancel due to resto not accepted']),ru:N(o.restaurant_unavailable),fu:N(o.food_unavailable),rcart:N(o.resto_update_cart_cancel),sales:N(o.Sales),recv:N(o['Restaurant Received']),ur:N(o.UR),gmv:N(o.GMV),sub:N(o.Subsidy),pb:N(o.promo_burn),ab:N(o.pathao_burn),dfd:N(o.delivery_fee_discount),vfs:N(o.VFS)};r.oth=Math.max(0,r.canc-r.er-r.drv-r.sys-r.usr);r.com=r.sales-r.recv;return r}
+const parse=t=>Papa.parse(t,{header:true,skipEmptyLines:true}).data.map(norm).filter(Boolean);
+function agg(rs){const a={n:rs.length};K.forEach(k=>a[k]=0);let act=0;for(const r of rs){K.forEach(k=>a[k]+=r[k]);if(r.del>0)act++}a.act=act;a.conv=a.req?a.del/a.req:0;a.cr=a.req?a.canc/a.req:0;a.aov=a.del?a.gmv/a.del:0;a.sp=a.gmv?a.sub/a.gmv:0;a.pot=a.gmv+a.lost;a.lp=a.pot?a.lost/a.pot:0;a.fault=a.lost?a.lostR/a.lost:0;a.take=a.sales?a.com/a.sales:0;a.net=a.com-a.sub;a.spo=a.del?a.sub/a.del:0;return a}
+const dv=r=>{const a=agg([r]);return{...r,...a,n:undefined,name:r.name,zone:r.zone,id:r.id}};
+function by(rs,f){const m=new Map;for(const r of rs){const k=f(r);(m.get(k)||m.set(k,[]).get(k)).push(r)}return m}
+const qn=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.min(s.length-1,Math.floor(p*s.length))]:0};
+const rows=()=>ALL.filter(r=>(F.zone==='All'||r.zone===F.zone)&&r.req>=F.min&&(!F.rest||r.name===F.rest));
+function tbl(h,b,cols,data){$(h).innerHTML='<tr>'+cols.map(c=>`<th ${c[2]?`data-ek="${c[2]}"`:''}>${c[0]}${c[2]&&SORT.k===c[2]?(SORT.d>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';$(b).innerHTML=data.map(r=>'<tr>'+cols.map(c=>`<td>${c[1](r)}</td>`).join('')+'</tr>').join('')||`<tr><td colspan="${cols.length}">No data for this filter</td></tr>`}
+const sc=(o={})=>({grid:{color:GC},border:{display:false},...o}),nx=(o={})=>({grid:{display:false},border:{display:false},...o});
+function mk(id,cfg){CH[id]&&CH[id].destroy();const b={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{boxWidth:10,usePointStyle:true}}}},o=cfg.options||{};cfg.options={...b,...o,plugins:{...b.plugins,...(o.plugins||{})}};CH[id]=new Chart($(id),cfg)}
+const FL={dead:5,lostR:5000,cr:.8,crReq:30,rna:.4,rnaReq:20,stock:.15,stockReq:15,sp:.15,spConv:.5};
+function render(){
+ if(!ALL.length)return;const R=rows(),A=agg(R),D=R.map(dv);GC=css('--line');const a1=css('--a'),a2=css('--a2'),bad=css('--bad'),wn=css('--warn'),p5=css('--p5'),p6=css('--p6'),P=[a1,a2,wn,bad,p5,p6];Chart.defaults.color=css('--mut');Chart.defaults.font.family='Inter,system-ui,sans-serif';
+ $('#dd-cov').textContent=`${LAB} · ${fmt(A.n)} of ${fmt(ALL.length)} outlets shown · ${new Set(R.map(r=>r.name)).size} restaurants`;
+ // zones
+ const Z=[...by(R,r=>r.zone)].map(([z,r])=>({z,...agg(r)})).sort((a,b)=>b.gmv-a.gmv),zr=Z.filter(z=>z.req>=100);
+ // pareto
+ const S=[...D].sort((a,b)=>b.gmv-a.gmv);let cum=0;const cp=S.map(r=>(cum+=r.gmv)/(A.gmv||1)),n80=cp.findIndex(x=>x>=.8)+1,t10=cp[Math.min(9,cp.length-1)]||0;
+ // opportunity
+ const b15=D.filter(r=>r.req>=15),tgt=qn(b15.map(r=>r.conv),.5),O=b15.filter(r=>r.conv<tgt).map(r=>({...r,up:(tgt-r.conv)*r.req,ug:(tgt-r.conv)*r.req*(r.aov||A.aov)})).sort((a,b)=>b.ug-a.ug),oTot=O.reduce((s,r)=>s+r.ug,0),oOrd=O.reduce((s,r)=>s+r.up,0);
+ // subsidy bands
+ const sb=r=>r.sp<=0?'None':r.sp<.05?'<5%':r.sp<.1?'5–10%':r.sp<.15?'10–15%':'15%+',sbo=['None','<5%','5–10%','10–15%','15%+'],sm=by(D.filter(r=>r.gmv>0),sb),sbs=sbo.map(b=>agg(sm.get(b)||[]));
+ const hi=agg(D.filter(r=>r.gmv>0&&r.sp>=.1)),lo=agg(D.filter(r=>r.gmv>0&&r.sp<.1&&r.req>0));
+ // insights
+ const wd=[...zr].sort((a,b)=>b.conv-a.conv),ow=[['User',A.usr],['System',A.sys],['Restaurant (ER)',A.er],['Driver',A.drv],['Other',A.oth]].sort((a,b)=>b[1]-a[1]),dead=D.filter(r=>r.req>=FL.dead&&r.del===0).length;
+ $('#dd-ins').innerHTML=[['Concentration',`${n80} of ${fmt(A.n)} outlets (${pc(A.n?n80/A.n:0)}) deliver 80% of GMV. The top 10 alone hold ${pc(t10)}.`],
+ ['Zones',wd.length?`${wd[0].z} converts best at ${pc(wd[0].conv)}; ${wd[wd.length-1].z} is weakest at ${pc(wd[wd.length-1].conv)}. ${Z[0]?Z[0].z+' is the largest zone with '+pc(A.gmv?Z[0].gmv/A.gmv:0)+' of GMV.':''}`:'Not enough zone data.'],
+ ['Cancellations',`${pc(A.cr)} of requests are cancelled. ${ow[0][0]} cancels are the largest block at ${pc(A.canc?ow[0][1]/A.canc:0)} of all cancels.`],
+ ['Leakage',`${tk(A.lost)} of GMV was lost to cancellations (${pc(A.lp)} of potential). Restaurants directly caused ${tk(A.lostR)}, which is ${pc(A.fault)} of that.`],
+ ['Subsidy',`${tk(A.sub)} subsidy is ${pc(A.sp)} of GMV. Restaurants with 10%+ subsidy convert at ${pc(hi.conv)} vs ${pc(lo.conv)} for the rest.`],
+ ['Opportunity',`Lifting weaker restaurants to the median conversion (${pc(tgt)}) could add about ${fmt(oOrd)} orders and ${tk(oTot)} GMV. ${dead} restaurants got orders but delivered none.`]].map(([t,x])=>`<div class="in"><b>${t}</b>${x}</div>`).join('');
+ $('#dd-kp').innerHTML=[['GMV',tk(A.gmv),`Sales ${tk(A.sales)}`],['Orders delivered',fmt(A.del),`of ${fmt(A.req)} requests`],['Conversion',pc(A.conv),`${pc(A.cr)} cancelled`],['Avg order value','৳'+fmt(A.aov),`GMV ÷ delivered`],['Lost GMV',tk(A.lost),`${pc(A.lp)} of potential ${tk(A.pot)}`],['Restaurant-caused loss',tk(A.lostR),`${pc(A.fault)} of lost GMV`],['Subsidy',tk(A.sub),`${pc(A.sp)} of GMV · ৳${fmt(A.spo)}/order`],['Commission',tk(A.com),`${pc(A.take)} of sales`],['Net contribution',tk(A.net),'Commission − subsidy'],['Outlets active',fmt(A.act),`${fmt(A.n-A.act)} with zero deliveries`],['Unique requests',fmt(A.ur),`${pc(A.req?A.ur/A.req:0)} of requests`],['VFS',tk(A.vfs),`${pc(A.gmv?A.vfs/A.gmv:0)} of GMV`]].map(([l,v,s])=>`<div class="k"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+ // charts overview
+ const t40=S.slice(0,40);$('#dd-pNote').textContent=`Top 40 outlets by GMV; the line is cumulative share of all GMV. ${n80} outlets make up 80%.`;
+ mk('#dd-c1',{data:{labels:t40.map(r=>r.name.slice(0,16)),datasets:[{type:'bar',label:'GMV (৳)',data:t40.map(r=>r.gmv),backgroundColor:a1+'cc',borderRadius:3,yAxisID:'y'},{type:'line',label:'Cumulative %',data:cp.slice(0,40).map(x=>x*100),borderColor:a2,backgroundColor:a2,pointRadius:0,borderWidth:2.5,yAxisID:'y1'}]},options:{scales:{x:nx({ticks:{maxRotation:60,minRotation:60,font:{size:10}}}),y:sc({ticks:{callback:cmp}}),y1:{position:'right',min:0,max:100,grid:{display:false},border:{display:false},ticks:{callback:v=>v+'%'}}}}});
+ const bo=[[1,10,'1–10'],[11,25,'11–25'],[26,50,'26–50'],[51,100,'51–100'],[101,1e9,'100+']],bs=bo.map(([l,h])=>agg(D.filter(r=>r.req>=l&&r.req<=h)));
+ mk('#dd-c2',{data:{labels:bo.map(b=>b[2]),datasets:[{type:'bar',label:'Outlets',data:bs.map(x=>x.n),backgroundColor:a1+'cc',borderRadius:4,yAxisID:'y'},{type:'line',label:'GMV share %',data:bs.map(x=>A.gmv?x.gmv/A.gmv*100:0),borderColor:a2,backgroundColor:a2,borderWidth:2.5,yAxisID:'y1'}]},options:{scales:{x:nx(),y:sc(),y1:{position:'right',grid:{display:false},border:{display:false},ticks:{callback:v=>v+'%'}}}}});
+ const h5=D.filter(r=>r.req>=5),hist=Array(10).fill(0);h5.forEach(r=>hist[Math.min(9,Math.floor(r.conv*10))]++);
+ mk('#dd-c3',{type:'bar',data:{labels:hist.map((_,i)=>`${i*10}–${i*10+10}%`),datasets:[{label:'Outlets',data:hist,backgroundColor:hist.map((_,i)=>i<3?bad+'cc':i<6?wn+'cc':a2+'cc'),borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{x:nx(),y:sc()}}});
+ const ab=[[0,300,'<৳300'],[300,500,'৳300–499'],[500,700,'৳500–699'],[700,1000,'৳700–999'],[1000,1e9,'৳1000+']],aa=ab.map(([l,h])=>D.filter(r=>r.del>0&&r.aov>=l&&r.aov<h).length);
+ mk('#dd-c4',{type:'bar',data:{labels:ab.map(b=>b[2]),datasets:[{label:'Outlets',data:aa,backgroundColor:p5+'cc',borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{x:nx(),y:sc()}}});
+ mk('#dd-c5',{type:'line',data:{labels:bo.map(b=>b[2]),datasets:[{label:'Conversion %',data:bs.map(x=>x.conv*100),borderColor:a2,backgroundColor:a2,borderWidth:2.5,tension:.3},{label:'Cancel %',data:bs.map(x=>x.cr*100),borderColor:bad,backgroundColor:bad,borderWidth:2.5,tension:.3}]},options:{scales:{x:nx(),y:sc({ticks:{callback:v=>v+'%'}})}}});
+ // cancellations
+ mk('#dd-c6',{type:'doughnut',data:{labels:['Delivered','User','System','Restaurant (ER)','Driver','Other'],datasets:[{data:[A.del,A.usr,A.sys,A.er,A.drv,A.oth],backgroundColor:[a2,wn,bad,p5,p6,css('--mut')],borderWidth:0}]},options:{cutout:'62%',interaction:{mode:'nearest'},plugins:{legend:{position:'bottom'}}}});
+ const rr=[['Resto cancelled',A.rc],['Not accepted',A.rna],['Restaurant unavailable',A.ru],['Food unavailable',A.fu],['Cart updated',A.rcart]];
+ mk('#dd-c7',{type:'bar',data:{labels:rr.map(x=>x[0]),datasets:[{label:'Orders',data:rr.map(x=>x[1]),backgroundColor:[p5,bad,wn,p6,a1].map(c=>c+'cc'),borderRadius:4}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:sc(),y:nx()}}});
+ const z10=Z.slice(0,10),ck=[['usr','User',wn],['sys','System',bad],['er','Restaurant',p5],['drv','Driver',p6],['oth','Other',css('--mut')]];
+ mk('#dd-c8',{type:'bar',data:{labels:z10.map(z=>z.z),datasets:ck.map(([k,l,c])=>({label:l,data:z10.map(z=>z.req?z[k]/z.req*100:0),backgroundColor:c+'cc'}))},options:{indexAxis:'y',scales:{x:sc({stacked:true,ticks:{callback:v=>v+'%'}}),y:nx({stacked:true})}}});
+ const zl=[...Z].sort((a,b)=>b.lost-a.lost).slice(0,10);
+ mk('#dd-c9',{type:'bar',data:{labels:zl.map(z=>z.z),datasets:[{label:'Total lost GMV',data:zl.map(z=>z.lost),backgroundColor:a1+'cc',borderRadius:3},{label:'Restaurant-caused',data:zl.map(z=>z.lostR),backgroundColor:bad+'cc',borderRadius:3}]},options:{scales:{x:nx(),y:sc({ticks:{callback:cmp}})}}});
+ tbl('#dd-lH','#dd-lB',[['Restaurant',r=>esc(r.name)],['Zone',r=>esc(r.zone)],['Lost (resto)',r=>`<span class="dn">${tk(r.lostR)}</span>`],['% of its potential',r=>pc(r.pot?r.lostR/r.pot:0)],['Not accepted',r=>fmt(r.rna)],['Unavailable',r=>fmt(r.ru+r.fu+r.rcart)]],[...D].sort((a,b)=>b.lostR-a.lostR).slice(0,10));
+ // zones
+ mk('#dd-c10',{data:{labels:Z.map(z=>z.z),datasets:[{type:'bar',label:'GMV (৳)',data:Z.map(z=>z.gmv),backgroundColor:a1+'cc',borderRadius:4,yAxisID:'y'},{type:'line',label:'Conversion %',data:Z.map(z=>z.conv*100),borderColor:a2,backgroundColor:a2,borderWidth:2.5,yAxisID:'y1'}]},options:{scales:{x:nx({ticks:{maxRotation:50,minRotation:50,font:{size:10}}}),y:sc({ticks:{callback:cmp}}),y1:{position:'right',min:0,grid:{display:false},border:{display:false},ticks:{callback:v=>v+'%'}}}}});
+ mk('#dd-c11',{data:{labels:Z.map(z=>z.z),datasets:[{type:'bar',label:'Subsidy % of GMV',data:Z.map(z=>z.sp*100),backgroundColor:wn+'cc',borderRadius:4,yAxisID:'y'},{type:'line',label:'AOV (৳)',data:Z.map(z=>z.aov),borderColor:p5,backgroundColor:p5,borderWidth:2.5,yAxisID:'y1'}]},options:{scales:{x:nx({ticks:{maxRotation:50,minRotation:50,font:{size:10}}}),y:sc({ticks:{callback:v=>v+'%'}}),y1:{position:'right',grid:{display:false},border:{display:false}}}}});
+ tbl('#dd-zH','#dd-zB',[['Zone',z=>esc(z.z)],['Outlets',z=>fmt(z.n)],['Requests',z=>fmt(z.req)],['Delivered',z=>fmt(z.del)],['Conv.',z=>chip(pc(z.conv),cc(z.conv))],['Cancel',z=>pc(z.cr)],['GMV',z=>tk(z.gmv)],['Share',z=>pc(A.gmv?z.gmv/A.gmv:0)],['AOV',z=>'৳'+fmt(z.aov)],['Lost GMV',z=>tk(z.lost)],['Resto loss',z=>tk(z.lostR)],['Subsidy %',z=>pc(z.sp)],['Commission',z=>tk(z.com)],['Net',z=>`<span class="${z.net>=0?'up':'dn'}">${tk(z.net)}</span>`]],Z);
+ $('#dd-zH').parentElement.classList.add('z2');
+ // segments
+ const bs10=D.filter(r=>r.req>=10),p75=qn(bs10.map(r=>r.gmv),.75),SG=[['Stars','High GMV, above-average conversion',a2,r=>r.gmv>=p75&&r.conv>=A.conv],['Leakers','High GMV, below-average conversion',bad,r=>r.gmv>=p75&&r.conv<A.conv],['Healthy small','Smaller, converting well',a1,r=>r.gmv<p75&&r.conv>=A.conv],['Struggling small','Smaller, converting poorly',wn,r=>r.gmv<p75&&r.conv<A.conv]];
+ const sd=SG.map(([n,d,c,f])=>({n,d,c,rs:bs10.filter(f)}));
+ $('#dd-seg').innerHTML=sd.map(s=>{const g=agg(s.rs);return`<div class="k seg" style="border-left-color:${s.c}"><div class="t">${s.n}</div><div class="v">${s.rs.length} outlets</div><div class="s">${s.d}<br>GMV ${tk(g.gmv)} (${pc(A.gmv?g.gmv/A.gmv:0)}) · Lost ${tk(g.lost)}</div></div>`}).join('');
+ $('#dd-bNote').textContent=`Outlets with 10+ requests. Bubble size is GMV; the split is the top-quartile GMV line (${tk(p75)}) and average conversion (${pc(A.conv)}).`;
+ mk('#dd-c12',{type:'bubble',data:{datasets:sd.map(s=>({label:s.n,backgroundColor:s.c+'99',borderColor:s.c,data:s.rs.map(r=>({x:r.req,y:r.conv*100,r:Math.max(3,Math.sqrt(r.gmv)/38),n:r.name,g:r.gmv}))}))},options:{interaction:{mode:'nearest',intersect:true},plugins:{tooltip:{callbacks:{label:c=>{const d=c.raw;return`${d.n}: ${fmt(d.x)} req · ${d.y.toFixed(0)}% conv · ${tk(d.g)}`}}}},scales:{x:sc({type:'logarithmic',title:{display:true,text:'Requests (log scale)'}}),y:sc({min:0,max:100,title:{display:true,text:'Conversion %'}})}}});
+ let Bm=[...by(R,r=>r.name)].map(([n,r])=>({n,o:r.length,zn:new Set(r.map(x=>x.zone)).size,...agg(r)}));if(BR)Bm=Bm.filter(b=>b.o>1);Bm.sort((a,b)=>b.gmv-a.gmv);
+ tbl('#dd-bH','#dd-bB',[['Brand',b=>esc(b.n)],['Outlets',b=>b.o],['Zones',b=>b.zn],['Requests',b=>fmt(b.req)],['Conv.',b=>chip(pc(b.conv),cc(b.conv))],['GMV',b=>tk(b.gmv)],['Lost GMV',b=>tk(b.lost)],['Subsidy %',b=>pc(b.sp)],['Net',b=>`<span class="${b.net>=0?'up':'dn'}">${tk(b.net)}</span>`]],Bm.slice(0,15));
+ $('#dd-bmode').classList.toggle('on',BR);
+ // economics
+ $('#dd-eco').innerHTML=[['Commission',tk(A.com),`${pc(A.take)} take rate`],['Subsidy',tk(A.sub),`${pc(A.sp)} of GMV`],['Net contribution',tk(A.net),A.net>=0?'Commission covers subsidy':'Subsidy exceeds commission'],['Subsidy per order','৳'+fmt(A.spo),`AOV ৳${fmt(A.aov)}`],['Restaurant payout',tk(A.recv),`${pc(A.sales?A.recv/A.sales:0)} of sales`],['Outlets with negative net',fmt(D.filter(r=>r.net<0).length),`of ${fmt(A.n)}`]].map(([l,v,s])=>`<div class="k"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+ mk('#dd-c13',{type:'doughnut',data:{labels:['Promo burn','Pathao burn','Delivery fee discount'],datasets:[{data:[A.pb,A.ab,A.dfd],backgroundColor:[a1,a2,wn],borderWidth:0}]},options:{cutout:'62%',interaction:{mode:'nearest'},plugins:{legend:{position:'bottom'}}}});
+ mk('#dd-c14',{data:{labels:sbo,datasets:[{type:'bar',label:'Conversion %',data:sbs.map(x=>x.conv*100),backgroundColor:a2+'cc',borderRadius:4,yAxisID:'y'},{type:'line',label:'AOV (৳)',data:sbs.map(x=>x.aov),borderColor:p5,backgroundColor:p5,borderWidth:2.5,yAxisID:'y1'}]},options:{scales:{x:nx(),y:sc({ticks:{callback:v=>v+'%'}}),y1:{position:'right',grid:{display:false},border:{display:false}}}}});
+ const zn=[...Z].sort((a,b)=>b.net-a.net).slice(0,10);
+ mk('#dd-c15',{type:'bar',data:{labels:zn.map(z=>z.z),datasets:[{label:'Net (৳)',data:zn.map(z=>z.net),backgroundColor:zn.map(z=>(z.net>=0?a2:bad)+'cc'),borderRadius:4}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:sc({ticks:{callback:cmp}}),y:nx()}}});
+ tbl('#dd-sH','#dd-sB',[['Restaurant',r=>esc(r.name)],['Zone',r=>esc(r.zone)],['GMV',r=>tk(r.gmv)],['Subsidy',r=>tk(r.sub)],['Subsidy %',r=>chip(pc(r.sp),r.sp>=.15?'cr':r.sp>=.08?'cy':'cg')],['Per order',r=>'৳'+fmt(r.spo)],['Conv.',r=>chip(pc(r.conv),cc(r.conv))],['Commission',r=>tk(r.com)],['Net',r=>`<span class="${r.net>=0?'up':'dn'}">${tk(r.net)}</span>`]],[...D].sort((a,b)=>b.sub-a.sub).slice(0,12));
+ // flags
+ FLR=[];D.forEach(r=>{const f=[];if(r.req>=FL.dead&&r.del===0)f.push(['No deliveries',3]);else if(r.req>=FL.crReq&&r.cr>=FL.cr)f.push(['Very high cancels',2]);if(r.lostR>=FL.lostR)f.push(['Restaurant-caused loss',3]);if(r.req>=FL.rnaReq&&r.rna/r.req>=FL.rna)f.push(['Not accepting orders',2]);if(r.req>=FL.stockReq&&(r.fu+r.ru+r.rcart)/r.req>=FL.stock)f.push(['Availability issues',1]);if(r.gmv>0&&r.sp>=FL.sp&&r.conv<FL.spConv)f.push(['Weak subsidy return',2]);if(f.length){r.f=f;r.s=f.reduce((a,x)=>a+x[1],0);r.imp=r.lostR+r.lost*.1;FLR.push(r)}});
+ FLR.sort((a,b)=>b.s-a.s||b.imp-a.imp);FLAGGED=new Set(FLR.filter(r=>r.s>=5).map(r=>r.id));
+ const sk=SORT.k,SS=[...D].sort((a,b)=>(typeof a[sk]==='string'?a[sk].localeCompare(b[sk]):a[sk]-b[sk])*SORT.d);
+ tbl('#dd-th','#dd-tb',[['Restaurant',r=>(FLAGGED.has(r.id)?'🚩 ':'')+esc(r.name),'name'],['Zone',r=>esc(r.zone),'zone'],['Requests',r=>fmt(r.req),'req'],['Delivered',r=>fmt(r.del),'del'],['Conv.',r=>chip(pc(r.conv),cc(r.conv)),'conv'],['Cancel',r=>pc(r.cr),'cr'],['GMV',r=>tk(r.gmv),'gmv'],['AOV',r=>'৳'+fmt(r.aov),'aov'],['Lost GMV',r=>tk(r.lost),'lost'],['Resto loss',r=>tk(r.lostR),'lostR'],['Subsidy %',r=>pc(r.sp),'sp'],['Net',r=>`<span class="${r.net>=0?'up':'dn'}">${tk(r.net)}</span>`,'net']],SH?SS:SS.slice(0,15));
+ $('#dd-more').textContent=SH?'Show top 15':`Show all ${SS.length}`;
+ const pr=s=>s>=5?['High','cr']:s>=3?['Medium','cy']:['Watch','cm'],cn=k=>FLR.filter(r=>pr(r.s)[0]===k).length;
+ $('#dd-fSum').innerHTML=`${chip(cn('High')+' high','cr')} ${chip(cn('Medium')+' medium','cy')} ${chip(cn('Watch')+' watch','cm')}`;
+ $('#dd-fNote').textContent=`Rules: no deliveries (${FL.dead}+ requests), cancel ≥${FL.cr*100}% (${FL.crReq}+ requests), restaurant-caused loss ≥৳${fmt(FL.lostR)}, not-accepted ≥${FL.rna*100}% of requests, availability issues ≥${FL.stock*100}%, subsidy ≥${FL.sp*100}% with conversion <${FL.spConv*100}%.`;
+ tbl('#dd-aH','#dd-aB',[['Restaurant',r=>esc(r.name)],['Zone',r=>esc(r.zone)],['Priority',r=>chip(pr(r.s)[0],pr(r.s)[1])],['Why flagged',r=>r.f.map(x=>chip(x[0],x[1]>=3?'cr':'cy','fl')).join('')],['Requests',r=>fmt(r.req)],['Conv.',r=>chip(pc(r.conv),cc(r.conv))],['Cancel',r=>pc(r.cr)],['GMV',r=>tk(r.gmv)],['Resto loss',r=>tk(r.lostR)],['Subsidy %',r=>pc(r.sp)]],FLALL?FLR:FLR.slice(0,12));
+ $('#dd-fmore').style.display=FLR.length>12?'':'none';$('#dd-fmore').textContent=FLALL?'Show top 12':`Show all ${FLR.length}`;
+ $('#dd-oNote').textContent=`If every outlet with 15+ requests converted at least at the median (${pc(tgt)}), you would add about ${fmt(oOrd)} orders and ${tk(oTot)} GMV across ${O.length} outlets. Ranked by GMV upside.`;
+ tbl('#dd-oH','#dd-oB',[['Restaurant',r=>esc(r.name)],['Zone',r=>esc(r.zone)],['Requests',r=>fmt(r.req)],['Conv. now',r=>chip(pc(r.conv),cc(r.conv))],['Target',r=>pc(tgt)],['Extra orders',r=>fmt(r.up)],['GMV upside',r=>`<span class="up">${tk(r.ug)}</span>`],['Main cancel owner',r=>[['User',r.usr],['System',r.sys],['Restaurant',r.er],['Driver',r.drv]].sort((a,b)=>b[1]-a[1])[0][0]]],O.slice(0,12));
+}
+let FLAGGED=new Set;
+function setup(){const zs=[...new Set(ALL.map(r=>r.zone))].sort();$('#dd-zone').innerHTML='<option>All</option>'+zs.map(z=>`<option>${esc(z)}</option>`).join('');$('#dd-zone').value=F.zone;$('#dd-restlist').innerHTML=[...new Set(ALL.map(r=>r.name))].sort().map(n=>`<option value="${esc(n)}">`).join('');$('#dd-rest').value=F.rest||''}
+const toast=t=>{const e=$('#dd-toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3500)};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({rows:ALL,lab:LAB}))}catch(e){}};
+function ingest(text,name){const n=parse(text);if(!n.length){toast('No valid rows found. Check the CSV columns.');return}ALL=n;LAB=(name||'Uploaded data').replace(/\.csv$/i,'').replace(/_/g,' ');F={zone:'All',min:0,rest:''};$('#dd-min').value='0';save();setup();render();toast(`Loaded ${n.length} outlets`)}
+function boot(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(s&&s.rows&&s.rows.length){ALL=s.rows;LAB=s.lab||LAB0}else{ALL=parse($('#dd-seed').textContent);LAB=LAB0}F={zone:'All',min:0,rest:''};setup();render()}
+document.addEventListener('click',e=>{const h=e.target.closest('th[data-ek]'),n=e.target.closest('[data-s]');if(h){const k=h.dataset.ek;SORT=SORT.k===k?{k,d:-SORT.d}:{k,d:k==='name'||k==='zone'?1:-1};render()}if(n)document.getElementById(n.dataset.s).scrollIntoView({behavior:'smooth'});if(e.target.closest('#dd-more')){SH=!SH;render()}if(e.target.closest('#dd-fmore')){FLALL=!FLALL;render()}if(e.target.closest('#dd-bmode')){BR=!BR;render()}});
+$('#dd-zone').onchange=e=>{F.zone=e.target.value;render()};$('#dd-min').onchange=e=>{F.min=+e.target.value;render()};
+$('#dd-rest').oninput=e=>{const v=e.target.value.trim().toLowerCase();if(!v){F.rest='';e.target.style.borderColor='';render();return}const hit=ALL.find(r=>r.name.toLowerCase()===v);if(hit){F.rest=hit.name;F.zone='All';$('#dd-zone').value='All';e.target.style.borderColor='var(--a)';render()}};
+$('#dd-pick').onclick=()=>$('#dd-file').click();$('#dd-file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>ingest(t,f.name));e.target.value=''};
+$('#dd-reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}boot();toast('Reset to the original dataset')};
+$('#dd-theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark';render()};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>render());
+window.DEEP={boot,render};})();</script>
+<script>(function(){const P={daily:'pg-daily',restaurants:'pg-deep'};let booted=false,first=true;
+function show(){const h=(location.hash||'#daily').slice(1),k=P[h]?h:'daily';
+Object.entries(P).forEach(([n,id])=>{document.getElementById(id).classList.toggle('on',n===k);document.querySelector('[data-pg="'+n+'"]').classList.toggle('on',n===k)});
+if(k==='daily'){if(!first)DAILY.render()}else{if(!booted){booted=true;DEEP.boot()}else DEEP.render()}
+first=false;window.scrollTo(0,0)}
+document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.pg});
+window.addEventListener('hashchange',show);show()})();</script>
+</body></html>
