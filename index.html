@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mehrab's Data Center</title>
+<title>KAM Sales Command Center</title>
 <meta name="claude:search" content="Sales command center for a food delivery key account team. Two pages: a daily sales dashboard with KPIs, week on week, flagged restaurants and cancellations, and a restaurant deep-dive with segmentation, zones, subsidy economics and an action list. Similar to a BI scorecard.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -5685,7 +5685,7 @@ const iso=s=>{s=String(s||'').trim();let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);if
 const ms=d=>Date.parse(d+'T00:00:00Z'),add=(d,n)=>new Date(ms(d)+n*864e5).toISOString().slice(0,10);
 const lab=d=>new Date(ms(d)).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
 const N=v=>parseFloat(String(v||'').replace(/,/g,''))||0,fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
-const cmp=n=>{const a=Math.abs(n);return a>=1e6?(n/1e6).toFixed(2)+'M':a>=1e3?(n/1e3).toFixed(1)+'K':fmt(n)},tk=n=>'৳'+cmp(n),pc=n=>(n*100).toFixed(1)+'%';
+const cmp=n=>{const a=Math.abs(n);return a>=1e6?(n/1e6).toFixed(2)+'M':a>=1e3?(n/1e3).toFixed(1)+'K':fmt(n)},tk=n=>'৳'+fmt(n),pc=n=>(n*100).toFixed(1)+'%';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 function norm(o){const d=iso(o.order_created_date);if(!d)return null;return{d,id:String(o['Parse ID']||''),name:(o['Restaurant Name']||'').trim()||'Unknown',zone:(o.Zone||'').trim()||'Unknown',req:N(o.Request),del:N(o.Delivered),gmv:N(o.GMV),sales:N(o.Sales),canc:N(o['Total Cancel']),disc:N(o['Discount Percent']),pb:N(o['Promo Burn']),ab:N(o['Pathao Burn']),rt:N(o['Average Rating']),lost:N(o.lost_gmv_due_to_resto)}}
@@ -5812,7 +5812,7 @@ const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,De
 const iso=s=>{s=String(s||'').trim();let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);if(m)return m[0];m=/(\w{3})\w*\s+(\d+),\s*(\d{4})/.exec(s);if(!m||!(m[1] in MON))return null;return m[3]+'-'+String(MON[m[1]]+1).padStart(2,'0')+'-'+String(+m[2]).padStart(2,'0')};
 const ms=d=>Date.parse(d+'T00:00:00Z'),add=(d,n)=>new Date(ms(d)+n*864e5).toISOString().slice(0,10),lab=d=>new Date(ms(d)).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
 const N=v=>parseFloat(String(v||'').replace(/,/g,''))||0,fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
-const cmp=n=>{const a=Math.abs(n);return(n<0?'-':'')+(a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(1)+'K':fmt(a))},tk=n=>(n<0?'-৳':'৳')+cmp(Math.abs(n)),pc=n=>(n*100).toFixed(1)+'%';
+const cmp=n=>{const a=Math.abs(n);return(n<0?'-':'')+(a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(1)+'K':fmt(a))},tk=n=>(n<0?'-৳':'৳')+fmt(Math.abs(n)),pc=n=>(n*100).toFixed(1)+'%';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const chip=(t,c,x='')=>`<span class="chip ${c} ${x}">${t}</span>`,cc=v=>v>=.6?'cg':v>=.35?'cy':'cr',kc=v=>v>=.7?'cr':v>=.5?'cy':'cg';
