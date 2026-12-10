@@ -13,23 +13,28 @@
 .tabs button{border:0;background:transparent;color:var(--mut);font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:9px;cursor:pointer}
 .tabs button.on{background:var(--a);color:#fff}
 .page{display:none}.page.on{display:block}
+#pg-daily #wzT th:nth-child(2),#pg-daily #wzT td:nth-child(2){text-align:right}
 </style></head><body>
 <div class="top"><div class="brand">KAM <span>Sales Command Center</span></div><div class="tabs"><button data-pg="daily" class="on">📈 Daily Sales</button><button data-pg="restaurants">🍽️ Restaurant Deep-Dive</button></div></div>
 <div class="page on" id="pg-daily"><div class="w">
 <header><div><h1>Daily <span>Sales</span></h1><div class="sub" id="cov"></div></div>
-<div class="bar"><button class="btn" data-p="7">7D</button><button class="btn" data-p="14">14D</button><button class="btn" data-p="30">30D</button><button class="btn" data-p="0">All</button>
+<div class="bar"><button class="btn" data-p="1">Latest day</button><button class="btn" data-p="7">7D</button><button class="btn" data-p="14">14D</button><button class="btn" data-p="30">30D</button><button class="btn" data-p="0">All</button>
 <input type="date" id="from"><input type="date" id="to"><select id="zone"></select><input type="search" id="rest" list="restlist" placeholder="Search a restaurant…" autocomplete="off" style="min-width:220px"><datalist id="restlist"></datalist></div></header>
 <div class="drop" id="drop"><span>⬆</span><span>Drop your updated CSV here to add new data. It is merged by date and restaurant ID, so re-uploading never duplicates.</span>
 <button class="btn pri" id="pick">Upload CSV</button><button class="btn" id="reset">Reset</button><button class="btn" id="theme">Theme</button><input type="file" id="file" accept=".csv" hidden></div>
 <div class="ins" id="ins"></div><div class="kp" id="kp"></div>
+<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 10px"><b style="font-size:16px">Week on week</b><span class="sub" id="wkSub"></span></div>
+<div class="kp" id="wkT"></div>
+<div class="g"><div class="c s4"><h3>Weekly trend</h3><p>GMV and conversion by Monday to Sunday week</p><div class="ch"><canvas id="c6"></canvas></div></div>
+<div class="c s8"><h3>Weekly scorecard</h3><p id="wowNote"></p><div class="tw"><table id="wowT"><thead id="wowH"></thead><tbody id="wowB"></tbody></table></div></div></div>
+<div class="g"><div class="c s6"><h3>Biggest gainers</h3><p>GMV change vs the same days last week</p><div class="li" id="wkG"></div></div><div class="c s6"><h3>Biggest decliners</h3><p>GMV change vs the same days last week</p><div class="li" id="wkD"></div></div></div>
+<div class="g"><div class="c s12"><h3>Zones: this week vs last week</h3><p>Like-for-like days</p><div class="tw"><table id="wzT"><thead id="wzH"></thead><tbody id="wzB"></tbody></table></div></div></div>
 <div class="g"><div class="c s12"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>🚩 Needs attention</h3><p id="fNote"></p></div><div class="bar"><span id="fSum"></span><button class="btn" id="fmore"></button></div></div><div class="tw"><table id="fT"><thead id="fH"></thead><tbody id="fB"></tbody></table></div></div></div>
 <div class="g"><div class="c s8"><h3>Daily GMV and deliveries</h3><p>Bars show GMV, the line shows delivered orders</p><div class="ch"><canvas id="c1"></canvas></div></div>
 <div class="c s4"><h3>GMV by zone</h3><p>Top zones in the selected period</p><div class="ch"><canvas id="c3"></canvas></div></div></div>
 <div class="g"><div class="c s4"><h3>Conversion and cancellation</h3><p>Delivered and cancelled as a share of requests</p><div class="ch"><canvas id="c2"></canvas></div></div>
 <div class="c s4"><h3>Discount depth vs results</h3><p>GMV and conversion by restaurant discount band</p><div class="ch"><canvas id="c4"></canvas></div></div>
 <div class="c s4"><h3>Average GMV by weekday</h3><p>Which days carry the business</p><div class="ch"><canvas id="c5"></canvas></div></div></div>
-<div class="g"><div class="c s4"><h3>Week on week</h3><p>GMV and conversion by Monday to Sunday week</p><div class="ch"><canvas id="c6"></canvas></div></div>
-<div class="c s8"><h3>Weekly scorecard</h3><p id="wowNote"></p><div class="tw"><table id="wowT"><thead id="wowH"></thead><tbody id="wowB"></tbody></table></div></div></div>
 <div class="g"><div class="c s6"><h3>Biggest lost GMV (restaurant caused)</h3><p>Fix these first</p><div class="li" id="l1"></div></div>
 <div class="c s6"><h3>Low conversion watchlist</h3><p>Restaurants with at least 10 requests and the weakest delivery rate</p><div class="li" id="l2"></div></div></div>
 <div class="g"><div class="c s12"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>Restaurant leaderboard</h3><p>Click a column to sort</p></div><div class="bar"><input type="search" id="q" list="restlist" placeholder="Search restaurant"><button class="btn" id="more">Show all</button></div></div>
@@ -5301,7 +5306,7 @@
 "Oct 1, 2026",36697,Taj Mahal Takeaway,Gulshan,Mehrab,1,1,0,0,0,1,0,25,0,0,0,0,0,5,0,0</script></div>
 <div class="page" id="pg-deep"><div class="w">
 <header><div><h1>Restaurant <span>Deep-Dive</span></h1><div class="sub" id="dd-cov"></div></div>
-<div class="bar"><span class="bar" style="gap:4px"><button class="btn" data-dq="7">7D</button><button class="btn" data-dq="14">14D</button><button class="btn" data-dq="30">30D</button><button class="btn" data-dq="0">All</button><input type="date" id="dd-dfrom"><input type="date" id="dd-dto"></span><select id="dd-zone"></select><select id="dd-min"><option value="0">All restaurants</option><option value="5">5+ requests</option><option value="10">10+ requests</option><option value="25">25+ requests</option><option value="50">50+ requests</option></select>
+<div class="bar"><span class="bar" style="gap:4px"><button class="btn" data-dq="1">Latest day</button><button class="btn" data-dq="7">7D</button><button class="btn" data-dq="14">14D</button><button class="btn" data-dq="30">30D</button><button class="btn" data-dq="0">All</button><input type="date" id="dd-dfrom"><input type="date" id="dd-dto"></span><select id="dd-zone"></select><select id="dd-min"><option value="0">All restaurants</option><option value="5">5+ requests</option><option value="10">10+ requests</option><option value="25">25+ requests</option><option value="50">50+ requests</option></select>
 <input type="search" id="dd-rest" list="dd-restlist" placeholder="Search a restaurant…" autocomplete="off" style="min-width:200px"><datalist id="dd-restlist"></datalist>
 <span class="sub">File date</span><input type="date" id="dd-asof" title="Date these figures belong to. Used when the CSV has no date column; otherwise the date in the file name is used."><button class="btn pri" id="dd-pick">Upload CSV</button><button class="btn" id="dd-reset">Reset</button><button class="btn" id="dd-theme">Theme</button><input type="file" id="dd-file" accept=".csv" hidden></div></header>
 <nav id="dd-nav"><button class="btn" data-s="dd-s1">Overview</button><button class="btn" data-s="dd-s2">Cancellations</button><button class="btn" data-s="dd-s3">Zones</button><button class="btn" data-s="dd-s4">Restaurants</button><button class="btn" data-s="dd-s5">Subsidy &amp; economics</button><button class="btn" data-s="dd-s6">Action list</button></nav>
@@ -5716,7 +5721,7 @@ function render(){
  const R=[...by(cur,r=>r.name)].map(([n,r])=>({...agg(r),n,z:r[0].zone}));
  $('#l1').innerHTML=[...R].sort((a,b)=>b.lost-a.lost).slice(0,8).map(r=>`<div><span>${esc(r.n)} <small style="color:var(--mut)">${esc(r.z)}</small></span><span style="color:var(--bad)">${tk(r.lost)}</span></div>`).join('')||'<div>No data</div>';
  $('#l2').innerHTML=R.filter(r=>r.req>=10).sort((a,b)=>a.conv-b.conv).slice(0,8).map(r=>`<div><span>${esc(r.n)} <small style="color:var(--mut)">${fmt(r.req)} req</small></span><span style="color:var(--bad)">${pc(r.conv)}</span></div>`).join('')||'<div>No restaurant has 10+ requests in range</div>';
- renderFlags(R,prv);renderCancel(R);renderWoW();const cols=[['n','Restaurant'],['z','Zone'],['req','Requests'],['del','Delivered'],['conv','Conv.'],['gmv','GMV'],['burn','Burn'],['lost','Lost GMV'],['rate','Rating']];
+ renderFlags(R,prv);renderCancel(R);renderWoW();wowMore();const cols=[['n','Restaurant'],['z','Zone'],['req','Requests'],['del','Delivered'],['conv','Conv.'],['gmv','GMV'],['burn','Burn'],['lost','Lost GMV'],['rate','Rating']];
  $('#th').innerHTML='<tr>'+cols.map(([k,l])=>`<th data-k="${k}">${l}${SORT.k===k?(SORT.d>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
  const q=$('#q').value.toLowerCase(),T=R.filter(r=>r.n.toLowerCase().includes(q)).sort((a,b)=>(typeof a[SORT.k]==='string'?a[SORT.k].localeCompare(b[SORT.k]):a[SORT.k]-b[SORT.k])*SORT.d);
  $('#tb').innerHTML=(SHOWALL||q?T:T.slice(0,15)).map(r=>`<tr><td title="${esc(r.n)}">${FLAGGED.has(r.n)?'🚩 ':''}${esc(r.n)}</td><td>${esc(r.z)}</td><td>${fmt(r.req)}</td><td>${fmt(r.del)}</td><td><span class="chip ${r.conv>=.6?'cg':r.conv>=.4?'cy':'cr'}">${pc(r.conv)}</span></td><td>${tk(r.gmv)}</td><td>${tk(r.burn)}</td><td>${tk(r.lost)}</td><td>${r.rate?r.rate.toFixed(2):'–'}</td></tr>`).join('');
@@ -5755,6 +5760,22 @@ document.addEventListener('click',e=>{const h=e.target.closest('th[data-c]'),m=e
  if(h){const k=h.dataset.c;CS=CS.k===k?{k,d:-CS.d}:{k,d:k==='n'||k==='z'?1:-1};renderCancel()}
  if(m){CMIN=m.dataset.cm==='rate';CS=CMIN?{k:'cr',d:-1}:{k:'canc',d:-1};renderCancel()}
  if(e.target.closest('#cmore')){CALL=!CALL;renderCancel()}});
+function wowMore(){
+ const Zr=ALL.filter(r=>(F.zone==='All'||r.zone===F.zone)&&(!F.rest||r.name===F.rest));if(!Zr.length)return;
+ const mx=ALL.reduce((a,r)=>r.d>a?r.d:a,''),wk=d=>add(d,-((new Date(ms(d)).getUTCDay()+6)%7)),cs=wk(mx),k=(ms(mx)-ms(cs))/864e5+1,ps=add(cs,-7),pe=add(ps,k-1);
+ const cur=Zr.filter(r=>r.d>=cs&&r.d<=mx),prv=Zr.filter(r=>r.d>=ps&&r.d<=pe),A=agg(cur),B=agg(prv);
+ $('#wkSub').textContent=`${lab(cs)} – ${lab(mx)}${k<7?` (${k} of 7 days)`:''} vs ${lab(ps)} – ${lab(pe)}`;
+ const M=[['GMV','gmv',tk,1],['Sales','sales',tk,1],['Delivered orders','del',x=>fmt(x),1],['Requests','req',x=>fmt(x),1],['Conversion','conv',pc,1,1],['Cancel rate','cr',pc,-1,1],['Avg order value','aov',x=>'৳'+fmt(x),1],['Promo + Pathao burn','burn',tk,-1],['Lost GMV (restaurant)','lost',tk,-1],['Active restaurants','act',x=>fmt(x),1]];
+ $('#wkT').innerHTML=M.map(([l,k2,f,d,p])=>{let t='–',c='';if(p){const x=(A[k2]-B[k2])*100;t=(x>=0?'▲ ':'▼ ')+Math.abs(x).toFixed(1)+' pp';c=x*d>=0?'u':'n'}else if(B[k2]>0){const x=(A[k2]/B[k2]-1)*100;t=(x>=0?'▲ ':'▼ ')+Math.abs(x).toFixed(1)+'%';c=x*d>=0?'u':'n'}return `<div class="k"><div class="l">${l}</div><div class="v">${f(A[k2])}</div><div class="d ${c}">${t} <small>vs ${f(B[k2])} last week</small></div></div>`}).join('');
+ const nm=rs=>new Map([...by(rs,r=>r.name)].map(([n,r])=>[n,agg(r)])),C=nm(cur),P=nm(prv),mv=[...new Set([...C.keys(),...P.keys()])].map(n=>{const c=C.get(n)?C.get(n).gmv:0,p=P.get(n)?P.get(n).gmv:0;return{n,c,p,d:c-p}});
+ const li=(a,cl,sg)=>a.map(m=>`<div><span>${esc(m.n)} <small style="color:var(--mut)">${tk(m.p)} → ${tk(m.c)}${!m.p?' · new':!m.c?' · no sales':''}</small></span><span class="${cl}">${sg}${tk(Math.abs(m.d))}</span></div>`).join('')||'<div><span>No movement</span></div>';
+ $('#wkG').innerHTML=li(mv.filter(m=>m.d>0).sort((a,b)=>b.d-a.d).slice(0,8),'up','+');
+ $('#wkD').innerHTML=li(mv.filter(m=>m.d<0).sort((a,b)=>a.d-b.d).slice(0,8),'dn','−');
+ const zg=rs=>new Map([...by(rs,r=>r.zone)].map(([z,r])=>[z,agg(r)])),ZC=zg(cur),ZP=zg(prv),zl=[...new Set([...ZC.keys(),...ZP.keys()])].map(z=>({z,c:ZC.get(z)||agg([]),p:ZP.get(z)||agg([])})).sort((a,b)=>b.c.gmv-a.c.gmv);
+ const pc2=(c,p)=>p>0?`<span class="${c>=p?'up':'dn'}">${c>=p?'▲':'▼'} ${Math.abs((c/p-1)*100).toFixed(1)}%</span>`:'–',pp2=(c,p,d)=>{const x=(c-p)*100;return`<span class="${x*d>=0?'up':'dn'}">${x>=0?'▲':'▼'} ${Math.abs(x).toFixed(1)} pp</span>`};
+ $('#wzH').innerHTML='<tr><th>Zone</th><th>GMV</th><th>Last week</th><th>WoW</th><th>Delivered</th><th>WoW</th><th>Conv.</th><th>WoW</th><th>Cancel</th><th>Lost GMV</th></tr>';
+ $('#wzB').innerHTML=zl.map(({z,c,p})=>`<tr><td>${esc(z)}</td><td>${tk(c.gmv)}</td><td>${tk(p.gmv)}</td><td>${pc2(c.gmv,p.gmv)}</td><td>${fmt(c.del)}</td><td>${pc2(c.del,p.del)}</td><td>${pc(c.conv)}</td><td>${p.req?pp2(c.conv,p.conv,1):'–'}</td><td>${pc(c.cr)}</td><td>${tk(c.lost)}</td></tr>`).join('');
+}
 function renderWoW(){
  const Z=ALL.filter(r=>(F.zone==='All'||r.zone===F.zone)&&(!F.rest||r.name===F.rest)),wk=d=>add(d,-((new Date(ms(d)).getUTCDay()+6)%7)),cw=wk(F.max),k=(ms(F.max)-ms(cw))/864e5+1,W=[];
  for(let i=0;i<8;i++){const s=add(cw,-7*i),e=add(s,6);if(e<F.min)break;const part=i===0&&k<7,rs=Z.filter(r=>r.d>=s&&r.d<=e),ps=add(s,-7),pe=part?add(ps,k-1):add(s,-1),pr=Z.filter(r=>r.d>=ps&&r.d<=pe);W.push({s,e,part,a:agg(rs),p:agg(pr),hp:pr.length>0})}
